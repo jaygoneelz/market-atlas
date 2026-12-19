@@ -44,10 +44,11 @@ def candidates(left: DataFrame, comp: DataFrame) -> DataFrame:
     by_postcode = left.filter(F.col("l_postcode").isNotNull()).join(comp, F.col("l_postcode") == F.col("c_postcode"))
     by_prefix_area = left.join(comp_ok, (left.l_prefix == comp_ok.c_prefix) & (left.l_area == comp_ok.c_area) & (left.l_area != ""))
     no_pc = left.filter(F.col("l_postcode").isNull()).join(comp_ok, F.col("l_token") == F.col("c_token"))
+    no_pc_prefix = left.filter(F.col("l_postcode").isNull()).join(comp_ok, F.col("l_prefix") == F.col("c_prefix"))
     cols = ["l_id", "l_name", "l_norm", "l_postcode", "company_number", "c_name", "c_norm", "c_postcode", "c_status"]
     return (by_district.select(cols).unionByName(by_area.select(cols)).unionByName(by_exact_name.select(cols))
             .unionByName(by_postcode.select(cols)).unionByName(by_prefix_area.select(cols))
-            .unionByName(no_pc.select(cols)).dropDuplicates(["l_id", "company_number"]))
+            .unionByName(no_pc.select(cols)).unionByName(no_pc_prefix.select(cols)).dropDuplicates(["l_id", "company_number"]))
 
 
 SCORED = T.StructType([

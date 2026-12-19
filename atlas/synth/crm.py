@@ -86,6 +86,7 @@ def load_universe(companies: Path, lookup: Path, award_numbers: set[str]) -> lis
         from '{companies}' c
         left join read_csv('{lookup}') l on l.district = split_part(c.postcode, ' ', 1)
         where c.status = 'Active' and l.itl1 is not null
+        order by c.company_number
     """).fetchall()
     cols = ["company_number", "name", "postcode", "status", "sic_1", "itl1", "postcode_area"]
     out = [dict(zip(cols, r)) for r in rows]
