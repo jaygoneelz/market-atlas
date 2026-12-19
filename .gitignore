@@ -15,3 +15,4 @@ metastore_db/
 derby.log
 node_modules/
 dist/
+dbt/.user.yml
