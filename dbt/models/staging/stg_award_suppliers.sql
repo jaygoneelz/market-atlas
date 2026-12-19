@@ -1,0 +1,20 @@
+select
+    supplier_key,
+    ocid,
+    source,
+    award_id,
+    award_status,
+    award_date,
+    award_published,
+    award_value,
+    supplier_name,
+    supplier_postcode,
+    supplier_itl1_reported,
+    scale,
+    coh_number,
+    company_number,
+    match_method,
+    confidence,
+    band,
+    ambiguous
+from read_parquet('{{ var("work") }}/supplier_matches/*.parquet')

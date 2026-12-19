@@ -1,0 +1,7 @@
+market_atlas:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('ATLAS_DUCKDB', '../data/work/atlas.duckdb') }}"
+      threads: 2

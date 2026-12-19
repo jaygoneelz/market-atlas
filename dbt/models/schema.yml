@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: int_projects
+    columns:
+      - name: ocid
+        tests: [unique, not_null]
+      - name: source
+        tests:
+          - accepted_values: {arguments: {values: ["fts", "cf"]}}
+      - name: stage
+        tests:
+          - accepted_values: {arguments: {values: ["planning", "tender", "award"]}}
+      - name: regime
+        tests:
+          - accepted_values: {arguments: {values: ["procurement_act_2023", "pcr_2015", "contracts_finder", "other"]}}
+      - name: itl1
+        tests:
+          - accepted_values:
+              arguments: {values: ["TLC", "TLD", "TLE", "TLF", "TLG", "TLH", "TLI", "TLJ", "TLK", "TLL", "TLM", "TLN"]}
+      - name: value_gbp
+        tests:
+          - in_range: {arguments: {min: 0}}
+      - name: cpv_main
+        tests: [not_null]
+      - name: notice_url
+        tests: [not_null]
+
+  - name: fct_awards
+    columns:
+      - name: supplier_key
+        tests: [unique, not_null]
+      - name: ocid
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('int_projects'), field: ocid}}
+      - name: band
+        tests:
+          - accepted_values: {arguments: {values: ["auto", "review", "no_match"]}}
+      - name: confidence
+        tests:
+          - in_range: {arguments: {min: 0, max: 1}}
+      - name: value_basis
+        tests:
+          - accepted_values: {arguments: {values: ["award", "project", "shared", "missing", "placeholder", "suspect"]}}
+      - name: company_number
+        tests:
+          - relationships:
+              arguments: {to: ref('stg_companies'), field: company_number}
+              config: {where: "band = 'auto'"}
+
+  - name: dim_accounts
+    columns:
+      - name: company_number
+        tests: [unique, not_null]
+      - name: awards
+        tests:
+          - in_range: {arguments: {min: 0}}
+
+  - name: mart_buyer_data_health
+    columns:
+      - name: buyer_name_norm
+        tests: [unique, not_null]
+      - name: data_health_score
+        tests:
+          - in_range: {arguments: {min: 0, max: 1}}
+
+  - name: mart_crm_quality
+    columns:
+      - name: crm_account_id
+        tests: [unique, not_null]
+      - name: band
+        tests:
+          - accepted_values: {arguments: {values: ["auto", "review", "no_match"]}}
+
+  - name: stg_crm_opportunities
+    columns:
+      - name: opp_id
+        tests: [unique, not_null]
+      - name: stage
+        tests:
+          - accepted_values: {arguments: {values: ["lead", "qualified", "proposal", "negotiation", "won", "lost"]}}
+      - name: crm_account_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_crm_accounts'), field: crm_account_id}}
+      - name: rep_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_crm_reps'), field: rep_id}}
+
+  - name: stg_crm_reps
+    columns:
+      - name: rep_id
+        tests: [unique, not_null]
+      - name: territory_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_crm_territories'), field: territory_id}}

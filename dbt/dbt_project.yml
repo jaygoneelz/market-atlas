@@ -1,0 +1,29 @@
+name: market_atlas
+version: "0.1.0"
+config-version: 2
+profile: market_atlas
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+seed-paths: ["seeds"]
+
+vars:
+  work: "{{ env_var('ATLAS_WORK', '../data/work') }}"
+  companies: "{{ env_var('ATLAS_COMPANIES', '../data/full/companies.parquet') }}"
+  lookup: "{{ env_var('ATLAS_LOOKUP', '../data/reference/postcode_district_itl1.csv') }}"
+  as_of: "2026-12-01"
+  award_overdue_days: 365
+  stale_days: 180
+  # single awards at or above this are excluded from totals and listed for review (e.g. a call-off carrying its framework's ceiling)
+  suspect_value_gbp: 1000000000
+
+models:
+  market_atlas:
+    staging:
+      # tables, not views: the database then stands alone without the parquet paths it was built from
+      +materialized: table
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
