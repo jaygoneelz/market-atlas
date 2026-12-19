@@ -1,6 +1,6 @@
 # Data-quality report
 
-Generated 2026-12-19 20:28 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
+Generated 2026-12-19 20:38 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
 
 > Sections 1–3 describe **real public data**. Sections 4–5 use the **synthetic CRM** of *Fernbrook Building Products (fictional)*; those numbers come from generated data and describe no real company.
 
@@ -73,7 +73,7 @@ Lowest scores among buyers with 10+ notices (score = mean of share with a value,
 
 | Buyer | Notices | With value | Located | Supplier ids | Score |
 |---|---|---|---|---|---|
-| Procurement for Housing Ltd | 11 | 0.27 | 0.82 |  | 0.545 |
+| Procurement for Housing Ltd (t/a PfH Scotland) | 11 | 0.27 | 0.82 |  | 0.545 |
 | Central Bedfordshire Council | 17 | 0.47 | 1.0 | 0.2 | 0.557 |
 | Hull City Council | 11 | 0.91 | 1.0 | 0.0 | 0.636 |
 | Leicester City Council | 20 | 0.95 | 1.0 | 0.0 | 0.65 |

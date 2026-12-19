@@ -27,3 +27,12 @@
 - Weekly fetch windows overlap, so the same release could be read twice. Releases are now de-duplicated on (ocid, release id).
 - Postcodes used by formation agents hold thousands of companies, so the same-postcode matching pass skips postcodes with more than 200. Prefix blocks are capped the same way.
 - The as-of date (used for stale opportunities and overdue awards) now comes from the end of the notice window, not a fixed date.
+
+## 2026-12-19 — Phase 2 scoring decisions
+- **Relevance replaces a separate "addressable share".** One 0–1 product-fit weight is easier to explain and avoids counting the same idea twice.
+- **Most specific CPV prefix wins** (45261000 "roof coverings" counts as roofing 1.0, not diluted by the generic 452 row). Notice text can raise relevance. A dbt unit test pins both.
+- **Materials share is my assumption.** I couldn't find a public per-trade figure (ONS output price indices weight materials inside project types but don't publish the shares), so the simulation shifts it by ±10 points.
+- **A data test caught 476 projects with no materials share.** Their first CPV code was a services code. The lookup now uses the first construction (45) code.
+- **Framework ceilings.** The first must-win list was 14 items, mostly £800–900m frameworks. Framework/DPS values now count at a quarter (stated assumption), which gives 27 items holding 51% of score. Public value is concentrated, so the list stays short.
+- **"Confirm scope" flag at £100m.** A rule relative to the CPV median flagged everything at the top, so it told the reader nothing. A plain threshold is honest about what it is.
+- **Rebalance caps.** Moving people on three months of public-sector data is premature; the pack says so and proposes a bounded first step (46 reps) rather than the full proportional allocation.

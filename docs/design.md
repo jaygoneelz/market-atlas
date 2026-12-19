@@ -104,27 +104,30 @@ Actions: `approve_action` and `reject_action` are the only writes. They append t
 
 ## 4. Scoring logic
 
-Every number in the formula is listed in `docs/assumptions.md` with its value and reason. Nothing is learned in a black box.
+Every number lives in `dbt/seeds/` (one readable CSV per table) and is printed next to its value in the generated
+`docs/decision-pack.md`. Nothing is learned in a black box.
 
 ```
-score(project, account) = potential_£ × p_win × relevance
+score = potential_gbp × p_win × relevance
 
-potential_£ = contract_value × materials_share[cpv_group] × addressable_share[product_line]
-              (missing contract_value → CPV-group median, flagged "imputed")
+potential_gbp = value × materials_share[CPV group]
+                (missing, shared or suspect value → CPV-group median, marked "estimated";
+                 framework/DPS ceilings × framework_value_factor)
 
-p_win       = (wins_seg + 2) / (bids_seg + 10)        # Beta(2,8) prior ≈ 20%
-              × 1.4 if active relationship (CRM activity < 90 days)
-              × 0.7 if account not in CRM
-              capped at 0.9                           # all inputs synthetic
+p_win         = (wins_tier + 2) / (closed_tier + 10)          # Beta(2,8) prior, tier = CRM relationship
+                × not_in_crm_factor   if the winning company isn't in the CRM
+                base rate × tender_stage_factor for open tenders (no winner yet)
+                capped at p_win_cap                           # win history is synthetic
 
-relevance   = max over product lines of weight[cpv_code, product_line]   # published table, 0–1
+relevance     = best product-line weight from the most specific matching CPV prefix,
+                raised by keywords in the notice text where they name a product line (0–1)
 ```
 
-- **Must-win:** the smallest set of projects that together hold 50% of total score, ranked by score.
-- **Territory imbalance:** potential per rep, per territory. Reported as max/min ratio and Gini.
-- **Rebalance:** greedy moves of whole postcode areas between neighbouring territories, keeping headcount fixed, until the ratio stops improving.
-- **Rep weekly list:** top 10 unactioned must-win items per rep.
-- **Impact simulation:** pipeline added from newly covered must-win items × an assumed conversion rate → revenue. Rep hours freed by dropping low-relevance open opportunities → FTE. Every assumption sits next to its number, and I'll show a sensitivity range rather than a single figure.
+- **Must-win:** the smallest set of opportunities holding half of total score, ranked by score.
+- **Territory imbalance:** market potential (value × materials share × relevance) per rep, reported as max/min ratio and rep-weighted Gini.
+- **Rebalance:** reps reallocated in proportion to potential with headcount fixed, at least 2 per territory, and no team changing by more than half in one step.
+- **Rep weekly list:** top 10 items per rep. Account owners keep their accounts; unowned items rotate across the territory's reps, must-win first.
+- **Impact simulation:** cautious, central and optimistic cases for items worked, new pipeline, expected value of materials packages, FTE needed, and FTE freed by closing stale opportunities. Each assumption is shown beside its three values.
 
 ## 5. Stack
 
