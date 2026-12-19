@@ -1,0 +1,6 @@
+pattern,product_line,weight
+\b(re-?roof\w*|roof\w*|cladding|guttering)\b,roofing_cladding,0.9
+\b(drain\w*|sewer\w*|culvert\w*|ground ?works?|soakaway\w*)\b,drainage_groundworks,0.9
+\b(insulat\w*|retrofit\w*|energy efficien\w*|external wall|cavity wall|loft|decarbonis\w*|warm homes)\b,insulation,0.9
+\b(concrete|resurfac\w*|surfacing|asphalt|carriageway\w*|highways?|kerb\w*|footways?|paving|aggregate\w*)\b,concrete_aggregates,0.9
+\b(joinery|carpentry|timber|doors?|windows?|kitchens?|stair\w*)\b,timber_joinery,0.9

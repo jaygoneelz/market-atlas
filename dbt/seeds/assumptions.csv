@@ -1,0 +1,10 @@
+name,value,unit,reason
+win_prior_wins,2,count,"Beta(2,8) prior: pulls small segments towards a 20% win rate so a tier with few closed deals can't claim 0% or 100%"
+win_prior_losses,8,count,"Second half of the Beta(2,8) prior"
+not_in_crm_factor,0.7,multiplier,"Account not in the CRM: no relationship to build on, so its tier rate is cut by 30% (assumption)"
+tender_stage_factor,0.5,multiplier,"Tender stage: the winning contractor isn't known yet, so the supplier must first back the right bidder (assumption)"
+p_win_cap,0.9,probability,"No opportunity is treated as more than 90% likely"
+open_tender_grace_days,90,days,"Tenders whose deadline passed more than 90 days before the as-of date with no award are treated as stale, not open"
+must_win_share,0.5,share,"Must-win list = the smallest set of opportunities holding half of total score"
+framework_value_factor,0.25,multiplier,"Framework and DPS values are ceilings shared across several suppliers and years, so only a quarter counts towards one opportunity (assumption)"
+value_check_gbp,100000000,GBP,"Values of £100m or more are flagged 'confirm scope': several look like programme or framework ceilings rather than one contract (e.g. a court chiller replacement published at £213m). They still count"

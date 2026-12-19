@@ -1,0 +1,9 @@
+cpv_prefix,label,materials_share,reason
+45,Construction work (generic code),0.35,"My assumption: midpoint across trades, used when the notice only gives the generic code"
+451,Site preparation and groundwork,0.25,"My assumption: plant and labour heavy"
+452,New build and civil engineering,0.40,"My assumption: structure and envelope are materials heavy"
+4523,"Pipelines, roads and utilities",0.40,"My assumption: aggregates, pipe and surfacing"
+4526,Roofing and specialist trades,0.45,"My assumption: roofing is materials heavy"
+453,Building installation (M&E),0.35,"My assumption: equipment plus labour"
+454,Building completion and finishing,0.40,"My assumption: joinery and finishes"
+455,Plant hire with operator,0.05,"My assumption: almost no materials"

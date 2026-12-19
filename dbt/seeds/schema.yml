@@ -1,0 +1,10 @@
+version: 2
+seeds:
+  - name: assumptions
+    config: {column_types: {name: varchar, value: double, unit: varchar, reason: varchar}}
+  - name: cpv_materials_share
+    config: {column_types: {cpv_prefix: varchar, label: varchar, materials_share: double, reason: varchar}}
+  - name: cpv_product_relevance
+    config: {column_types: {cpv_prefix: varchar, product_line: varchar, weight: double}}
+  - name: text_keywords
+    config: {column_types: {pattern: varchar, product_line: varchar, weight: double}}
