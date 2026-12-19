@@ -12,7 +12,7 @@ vars:
   work: "{{ env_var('ATLAS_WORK', '../data/work') }}"
   companies: "{{ env_var('ATLAS_COMPANIES', '../data/full/companies.parquet') }}"
   lookup: "{{ env_var('ATLAS_LOOKUP', '../data/reference/postcode_district_itl1.csv') }}"
-  as_of: "2026-12-01"
+  as_of: "{{ env_var('ATLAS_AS_OF', '2026-12-01') }}"
   award_overdue_days: 365
   stale_days: 180
   # single awards at or above this are excluded from totals and listed for review (e.g. a call-off carrying its framework's ceiling)

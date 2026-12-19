@@ -21,3 +21,9 @@
 - **Snapshot file names change date** more often than monthly, so the ingest reads the current name from the download page.
 - **Blocking misses.** Matching on the first distinctive name token missed "Marshdales" vs "Marshdale". I added passes on exact postcode and on a 5-letter token prefix, and a prefix pass for records with no postcode (found by a unit test).
 - Regions: tender notices carry NUTS/ITL codes, so territories use ITL1. Companies get a region from a postcode-district lookup built from the ONS NSPL (NI by rule; see ATTRIBUTION).
+
+## 2026-12-19 — Phase 1 review fixes
+- **Notice links were wrong.** Contracts Finder links went to "Page not found" and Find a Tender links went to raw JSON. Now: `find-tender.service.gov.uk/procurement/{ocid}` and `contractsfinder.service.gov.uk/Notice/{guid}` (the release id without its numeric suffix). Checked by opening random links in a browser; a regression test pins both formats.
+- Weekly fetch windows overlap, so the same release could be read twice. Releases are now de-duplicated on (ocid, release id).
+- Postcodes used by formation agents hold thousands of companies, so the same-postcode matching pass skips postcodes with more than 200. Prefix blocks are capped the same way.
+- The as-of date (used for stale opportunities and overdue awards) now comes from the end of the notice window, not a fixed date.

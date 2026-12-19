@@ -251,11 +251,12 @@ def main(argv=None):
     p.add_argument("--out", default="data/work/crm")
     p.add_argument("--accounts", type=int, default=Settings.accounts)
     p.add_argument("--opportunities", type=int, default=Settings.opportunities)
+    p.add_argument("--as-of", default=Settings.as_of, help="date the CRM snapshot is taken (normally the notice window end)")
     args = p.parse_args(argv)
     con = duckdb.connect()
     numbers = {r[0] for r in con.execute(
         f"select distinct company_number from '{args.winners}' where band = 'auto' and company_number is not null").fetchall()}
-    settings = Settings(accounts=args.accounts, opportunities=args.opportunities)
+    settings = Settings(accounts=args.accounts, opportunities=args.opportunities, as_of=args.as_of)
     universe = load_universe(Path(args.companies), Path(args.lookup), numbers)
     tables = generate(universe, settings)
     write(tables, Path(args.out), settings)

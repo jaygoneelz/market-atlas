@@ -24,6 +24,19 @@ def test_projects_roll_up_releases_to_latest_stage(releases):
     assert p.buyer_postcode == "LS1 1UR"
 
 
+def test_notice_links_point_at_human_readable_pages(releases):
+    rows = {r.ocid: r for r in build_projects(releases).collect()}
+    assert rows["ocds-x-001"].notice_url == "https://www.find-tender.service.gov.uk/procurement/ocds-x-001"
+    assert rows["ocds-y-002"].notice_url == "https://www.contractsfinder.service.gov.uk/Notice/f5edbd65-8f78-4571-b03c-9394bbd2be0b"
+
+
+def test_duplicate_releases_from_overlapping_windows_are_dropped(releases):
+    assert releases.count() == 3
+    p = {r.ocid: r for r in build_projects(releases).collect()}["ocds-x-001"]
+    assert p.release_count == 2
+    assert build_award_suppliers(releases).filter("ocid = 'ocds-x-001'").count() == 2
+
+
 def test_contracts_finder_project_gets_region_from_name(releases):
     p = {r.ocid: r for r in build_projects(releases).collect()}["ocds-y-002"]
     assert p.source == "cf" and p.cpv_main == "45233222" and p.delivery_itl1 == ["TLG"]

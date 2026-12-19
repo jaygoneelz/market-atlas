@@ -11,6 +11,8 @@ from atlas.spark.session import get_spark
 from atlas.spark.udfs import block_token, normalise_name, postcode_from_address
 
 MAX_CANDIDATES_PER_KEY = 400
+# formation agents and virtual offices register thousands of companies at one postcode
+MAX_COMPANIES_PER_POSTCODE = 200
 
 
 def prepare_companies(companies: DataFrame) -> DataFrame:
@@ -41,10 +43,14 @@ def candidates(left: DataFrame, comp: DataFrame) -> DataFrame:
     by_area = left.join(comp_ok, (left.l_token == comp_ok.c_token) & (left.l_area == comp_ok.c_area) & (left.l_area != ""))
     by_exact_name = left.join(comp, left.l_norm == comp.c_norm)
     # same registered postcode catches spelling differences in the first word ("Marshdales" vs "Marshdale")
-    by_postcode = left.filter(F.col("l_postcode").isNotNull()).join(comp, F.col("l_postcode") == F.col("c_postcode"))
+    busy = comp.groupBy("c_postcode").count().filter(F.col("count") > MAX_COMPANIES_PER_POSTCODE).select("c_postcode")
+    comp_pc = comp.join(busy, "c_postcode", "left_anti")
+    by_postcode = left.filter(F.col("l_postcode").isNotNull()).join(comp_pc, F.col("l_postcode") == F.col("c_postcode"))
     by_prefix_area = left.join(comp_ok, (left.l_prefix == comp_ok.c_prefix) & (left.l_area == comp_ok.c_area) & (left.l_area != ""))
     no_pc = left.filter(F.col("l_postcode").isNull()).join(comp_ok, F.col("l_token") == F.col("c_token"))
-    no_pc_prefix = left.filter(F.col("l_postcode").isNull()).join(comp_ok, F.col("l_prefix") == F.col("c_prefix"))
+    prefix_ok = comp_ok.groupBy("c_prefix").count().filter(F.col("count") <= MAX_CANDIDATES_PER_KEY * 25).select("c_prefix")
+    comp_prefix = comp_ok.join(prefix_ok, "c_prefix")
+    no_pc_prefix = left.filter(F.col("l_postcode").isNull()).join(comp_prefix, F.col("l_prefix") == F.col("c_prefix"))
     cols = ["l_id", "l_name", "l_norm", "l_postcode", "company_number", "c_name", "c_norm", "c_postcode", "c_status"]
     return (by_district.select(cols).unionByName(by_area.select(cols)).unionByName(by_exact_name.select(cols))
             .unionByName(by_postcode.select(cols)).unionByName(by_prefix_area.select(cols))

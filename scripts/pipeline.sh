@@ -7,6 +7,8 @@ cd "$ROOT"
 export ATLAS_WORK="$WORK" ATLAS_COMPANIES="$COMPANIES" ATLAS_DUCKDB="$WORK/atlas.duckdb"
 export ATLAS_LOOKUP="$ROOT/data/reference/postcode_district_itl1.csv"
 mkdir -p "$WORK"
+# the as-of date is the end of the notice window, so staleness and overdue checks line up with the data
+export ATLAS_AS_OF="$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['window'][1][:10])" "$(dirname "$NOTICES")/manifest.json")"
 
 step() { printf '\n== %s (%s)\n' "$1" "$(date +%H:%M:%S)"; }
 
@@ -17,7 +19,7 @@ step "match award suppliers to Companies House (PySpark)"
 python3 -m atlas.spark.resolve --what suppliers --work "$WORK" --companies "$COMPANIES"
 
 step "generate synthetic CRM"
-python3 -m atlas.synth.crm --companies "$COMPANIES" --winners "$WORK/supplier_matches/*.parquet" --out "$WORK/crm"
+python3 -m atlas.synth.crm --companies "$COMPANIES" --winners "$WORK/supplier_matches/*.parquet" --out "$WORK/crm" --as-of "$ATLAS_AS_OF"
 
 step "match synthetic CRM to Companies House (PySpark)"
 python3 -m atlas.spark.resolve --what crm --work "$WORK" --companies "$COMPANIES"

@@ -51,12 +51,16 @@ RELEASE_SCHEMA = T.StructType([
 
 
 def read_releases(spark, path: str) -> DataFrame:
-    return spark.read.schema(RELEASE_SCHEMA).json(path)
+    # weekly fetch windows overlap on updated notices, so the same release can arrive twice
+    return spark.read.schema(RELEASE_SCHEMA).json(path).dropDuplicates(["ocid", "id"])
 
 
-def notice_url(source, ocid):
-    return (F.when(source == "fts", F.concat(F.lit("https://www.find-tender.service.gov.uk/api/1.0/ocdsRecordPackages/"), ocid))
-            .otherwise(F.concat(F.lit("https://www.contractsfinder.service.gov.uk/Published/Notices/OCDS/Record/"), ocid)))
+def notice_url(source, ocid, release_id):
+    """Human-readable notice pages (checked in a browser): Find a Tender groups every notice for a procurement under
+    /procurement/{ocid}; a Contracts Finder notice lives at /Notice/{guid}, its release id minus the numeric suffix."""
+    cf_guid = F.regexp_extract(release_id, r"^([0-9a-fA-F-]{36})", 1)
+    return (F.when(source == "fts", F.concat(F.lit("https://www.find-tender.service.gov.uk/procurement/"), ocid))
+            .when(cf_guid != "", F.concat(F.lit("https://www.contractsfinder.service.gov.uk/Notice/"), cf_guid)))
 
 
 def stage_of(tags):
@@ -90,7 +94,7 @@ def build_projects(releases: DataFrame) -> DataFrame:
     buyer = F.try_element_at(F.filter("parties", lambda p: F.array_contains(p["roles"], "buyer")), F.lit(1))
 
     per_release = r.select(
-        "ocid", "_source", "release_ts",
+        "ocid", "_source", "release_ts", F.col("id").alias("release_id"),
         stage_of(F.col("tag")).alias("stage"),
         F.col("tender.title").alias("title"),
         F.col("tender.description").alias("description"),
@@ -141,7 +145,7 @@ def build_projects(releases: DataFrame) -> DataFrame:
         region_itl1.alias("delivery_itl1"),
         postcode_from_address(F.try_element_at(F.col("delivery_postcodes"), F.lit(1))).alias("delivery_postcode"),
         "tender_deadline", "first_seen", "last_updated", "release_count",
-        notice_url(F.col("_source"), F.col("ocid")).alias("notice_url"),
+        notice_url(F.col("_source"), F.col("ocid"), F.col("release_id")).alias("notice_url"),
     )
 
 

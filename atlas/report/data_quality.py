@@ -13,6 +13,10 @@ def pct(x) -> str:
     return "n/a" if x is None else f"{100 * x:.1f}%"
 
 
+def ratio(a, b):
+    return None if not b else a / b
+
+
 def table(rows, headers) -> str:
     out = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
     out += ["| " + " | ".join("" if v is None else str(v) for v in r) + " |" for r in rows]
@@ -24,6 +28,7 @@ def build(db: Path, manifest: Path, crm_settings: Path) -> str:
     q = lambda sql: c.execute(sql).fetchall()
     one = lambda sql: c.execute(sql).fetchone()
     m = json.loads(manifest.read_text())
+    as_of = m["window"][1][:10]
     s = json.loads(crm_settings.read_text())
 
     fetched = {}
@@ -94,9 +99,9 @@ def build(db: Path, manifest: Path, crm_settings: Path) -> str:
     L.append(table([(a, b, f"{n:,}") for a, b, n in by_method], ["Method", "Band", "Rows"]))
     L.append("\n**How accurate is the name matching?** I took every supplier that *does* carry a Companies House number "
              "found in the register, hid the number, and matched on name and postcode alone:\n")
-    L.append(table([(b, n, "–" if k is None else k, "–" if k is None else pct(k / n)) for b, n, k in ev],
+    L.append(table([(b, n, "–" if k is None else k, "–" if k is None else pct(ratio(k, n))) for b, n, k in ev],
                    ["Band", "Suppliers", "Same company as the id", "Precision"]))
-    L.append(f"\nAuto-linked and correct: {ev_total[1]} of {ev_total[0]} ({pct(ev_total[1] / ev_total[0])}). "
+    L.append(f"\nAuto-linked and correct: {ev_total[1]} of {ev_total[0]} ({pct(ratio(ev_total[1], ev_total[0]))}). "
              "Two caveats. Suppliers that publish an id may have cleaner names than those that don't, so real-world "
              "accuracy on the rest is probably lower. And the id itself is sometimes the parent company rather than the "
              "named subsidiary, so a few 'errors' are arguably label noise.")
@@ -114,7 +119,7 @@ def build(db: Path, manifest: Path, crm_settings: Path) -> str:
     L.append(f"\n{health[0]} buyers with at least 3 notices. Median health score {health[1]:.2f}. "
              f"{pct(health[2])} published a value on fewer than half their notices. "
              f"Across their awards, {pct(health[3])} of suppliers carried a Companies House number on average.")
-    L.append(f"\nTenders whose deadline passed more than 365 days before the as-of date "
+    L.append(f"\nTenders whose deadline passed more than 365 days before the as-of date ({as_of}) "
              f"with no award seen: {overdue[0]} of {overdue[1]} with a deadline. **This window is only three months, "
              "so the overdue-award check needs the full history to mean anything.**")
     L.append("\nLowest scores among buyers with 10+ notices (score = mean of share with a value, share with a "
@@ -135,7 +140,7 @@ def build(db: Path, manifest: Path, crm_settings: Path) -> str:
 
     L.append("\n## 5. Coverage gap: market winners missing from the CRM")
     L.append(f"\n{cov[0]:,} companies were auto-linked as winners of public construction work in the window. "
-             f"{cov[1]:,} ({pct(cov[1] / cov[0])}) are in the synthetic CRM; {cov[0] - cov[1]:,} are not. "
+             f"{cov[1]:,} ({pct(ratio(cov[1], cov[0]))}) are in the synthetic CRM; {cov[0] - cov[1]:,} are not. "
              f"The missing ones account for £{(cov[2] or 0) / 1e6:,.1f}m of £{(cov[3] or 0) / 1e6:,.1f}m awarded value. "
              f"Of {no_value_awards[2]} winning awards, {no_value_awards[1]} are shared (framework or multi-supplier) and "
              f"{no_value_awards[0]} have no value, so neither counts towards these totals.")

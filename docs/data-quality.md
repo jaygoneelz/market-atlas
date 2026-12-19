@@ -1,6 +1,6 @@
 # Data-quality report
 
-Generated 2026-12-19 17:40 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
+Generated 2026-12-19 20:28 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
 
 > Sections 1–3 describe **real public data**. Sections 4–5 use the **synthetic CRM** of *Fernbrook Building Products (fictional)*; those numbers come from generated data and describe no real company.
 
@@ -67,7 +67,7 @@ Award notices were published a median of 29 days after the award date (90th perc
 
 268 buyers with at least 3 notices. Median health score 0.93. 7.1% published a value on fewer than half their notices. Across their awards, 38.2% of suppliers carried a Companies House number on average.
 
-Tenders whose deadline passed more than 365 days before the as-of date with no award seen: 1 of 1049 with a deadline. **This window is only three months, so the overdue-award check needs the full history to mean anything.**
+Tenders whose deadline passed more than 365 days before the as-of date (2026-12-01) with no award seen: 1 of 1049 with a deadline. **This window is only three months, so the overdue-award check needs the full history to mean anything.**
 
 Lowest scores among buyers with 10+ notices (score = mean of share with a value, share with a resolvable region, share of suppliers with an id). This measures what was published in this window, not how well a buyer runs its procurement:
 
@@ -84,21 +84,21 @@ Lowest scores among buyers with 10+ notices (score = mean of share with a value,
 
 ## 4. Synthetic CRM: what's wrong with it
 
-9,510 account records. Missing postcode: 15.7%. No owner rep: 5.4%. No match in the register: 1.8%. Records in a duplicate group (two or more records resolving to the same company): 1,061; the generator planted 510 extra copies. Open opportunities: 10,369, of which 1,331 haven't been updated in 180+ days. Opportunities with no value: 3,299.
+9,510 account records. Missing postcode: 15.7%. No owner rep: 5.4%. No match in the register: 2.0%. Records in a duplicate group (two or more records resolving to the same company): 1,059; the generator planted 510 extra copies. Open opportunities: 10,369, of which 1,331 haven't been updated in 180+ days. Opportunities with no value: 3,299.
 
 Matching against the generator's answer key:
 
 | Band | Records | Correct company | Linked but fictional |
 |---|---|---|---|
-| auto | 8,672 | 8,621 | 51 |
-| no_match | 175 | – | 0 |
-| review | 663 | 450 | 180 |
+| auto | 8,659 | 8,608 | 51 |
+| no_match | 189 | – | 0 |
+| review | 662 | 449 | 180 |
 
 'Linked but fictional' are invented local traders that happen to share a name with a real company, the kind of false link a person should review.
 
 ## 5. Coverage gap: market winners missing from the CRM
 
-539 companies were auto-linked as winners of public construction work in the window. 222 (41.2%) are in the synthetic CRM; 317 are not. The missing ones account for £3,275.8m of £6,327.4m awarded value. Of 849 winning awards, 211 are shared (framework or multi-supplier) and 3 have no value, so neither counts towards these totals.
+539 companies were auto-linked as winners of public construction work in the window. 221 (41.0%) are in the synthetic CRM; 318 are not. The missing ones account for £3,288.3m of £6,327.4m awarded value. Of 849 winning awards, 211 are shared (framework or multi-supplier) and 3 have no value, so neither counts towards these totals.
 
 **This share is set by the generator** (`award_winner_share_in_crm = 0.45` for winners it could identify). So it shows the method working, not a finding about any real supplier. With a real customer list the same query gives the real gap.
 
@@ -109,8 +109,8 @@ Matching against the generator's answer key:
 | East Midlands | 53 | 21 | £97.7m |
 | North East | 18 | 6 | £62.8m |
 | Yorkshire and The Humber | 51 | 24 | £50.6m |
+| South East | 51 | 18 | £39.1m |
 | Scotland | 46 | 21 | £33.7m |
-| South East | 51 | 19 | £26.6m |
 | South West | 51 | 20 | £26.1m |
 | North West | 51 | 23 | £23.7m |
 | None | 16 | 0 | £21.8m |

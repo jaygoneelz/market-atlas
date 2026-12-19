@@ -40,7 +40,7 @@ def notices_dir(tmp_path_factory) -> Path:
                 awards=[{"id": "A1", "status": "active", "date": "2026-11-01T00:00:00Z",
                          "suppliers": [{"id": "S1", "name": "Acme Roofing Ltd"}, {"id": "S2", "name": "x"}]}],
                 contracts=[{"id": "C1", "awardID": "A1", "dateSigned": "2026-11-02", "value": {"amount": 240000}}]),
-        release("ocds-y-002", "r3", "2026-10-05T09:00:00Z", ["award"], _source="cf",
+        release("ocds-y-002", "f5edbd65-8f78-4571-b03c-9394bbd2be0b-917457", "2026-10-05T09:00:00Z", ["award"], _source="cf",
                 tender={"id": "T2", "title": "Car park resurfacing", "status": "complete",
                         "classification": {"scheme": "CPV", "id": "45233222"},
                         "value": {"amount": 80000, "currency": "GBP"},
@@ -55,6 +55,9 @@ def notices_dir(tmp_path_factory) -> Path:
     with gzip.open(d / "fts-test.jsonl.gz", "wt") as fh:
         for r in rows:
             fh.write(json.dumps(r) + "\n")
+    # overlapping fetch windows deliver the award release a second time
+    with gzip.open(d / "fts-test-overlap.jsonl.gz", "wt") as fh:
+        fh.write(json.dumps(rows[1]) + "\n")
     return d
 
 
