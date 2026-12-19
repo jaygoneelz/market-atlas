@@ -1,0 +1,217 @@
+{
+  "fetched_at": "2026-12-19T17:12:42+00:00",
+  "window": [
+    "2026-09-01T00:00:00",
+    "2026-12-01T00:00:00"
+  ],
+  "sources": [
+    {
+      "source": "fts",
+      "pages": 23,
+      "releases": 2234,
+      "kept": 153,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 25,
+      "releases": 2420,
+      "kept": 179,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 23,
+      "releases": 2256,
+      "kept": 159,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 23,
+      "releases": 2234,
+      "kept": 165,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 24,
+      "releases": 2389,
+      "kept": 177,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 23,
+      "releases": 2259,
+      "kept": 150,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 24,
+      "releases": 2338,
+      "kept": 165,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 25,
+      "releases": 2404,
+      "kept": 163,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 25,
+      "releases": 2406,
+      "kept": 181,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 25,
+      "releases": 2464,
+      "kept": 219,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 23,
+      "releases": 2231,
+      "kept": 158,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 22,
+      "releases": 2110,
+      "kept": 190,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "fts",
+      "pages": 25,
+      "releases": 2407,
+      "kept": 183,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 7,
+      "releases": 647,
+      "kept": 65,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 5,
+      "releases": 500,
+      "kept": 43,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 8,
+      "releases": 737,
+      "kept": 74,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 9,
+      "releases": 835,
+      "kept": 55,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 1,
+      "releases": 100,
+      "kept": 9,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 9,
+      "releases": 821,
+      "kept": 131,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 8,
+      "releases": 726,
+      "kept": 160,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 9,
+      "releases": 885,
+      "kept": 97,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 7,
+      "releases": 666,
+      "kept": 61,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 8,
+      "releases": 728,
+      "kept": 84,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 1,
+      "releases": 99,
+      "kept": 12,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 6,
+      "releases": 580,
+      "kept": 55,
+      "cursor_end": null,
+      "errors": []
+    },
+    {
+      "source": "cf",
+      "pages": 6,
+      "releases": 581,
+      "kept": 61,
+      "cursor_end": null,
+      "errors": []
+    }
+  ]
+}
