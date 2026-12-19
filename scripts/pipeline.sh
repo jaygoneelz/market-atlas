@@ -24,9 +24,16 @@ python3 -m atlas.synth.crm --companies "$COMPANIES" --winners "$WORK/supplier_ma
 step "match synthetic CRM to Companies House (PySpark)"
 python3 -m atlas.spark.resolve --what crm --work "$WORK" --companies "$COMPANIES"
 
-step "build models and run data tests (dbt + DuckDB)"
+step "build models, scores and data tests (dbt + DuckDB)"
 (cd dbt && dbt build --profiles-dir . --quiet)
 
 step "data-quality report"
 python3 -m atlas.report.data_quality --db "$WORK/atlas.duckdb" --manifest "$(dirname "$NOTICES")/manifest.json" \
   --crm-settings "$WORK/crm/settings.json" --out "$REPORT"
+
+step "decide: territory rebalance and impact simulation"
+python3 -m atlas.decide.run --db "$WORK/atlas.duckdb"
+
+step "decision pack"
+python3 -m atlas.report.decision_pack --db "$WORK/atlas.duckdb" --manifest "$(dirname "$NOTICES")/manifest.json" \
+  --out "${DECISION_PACK:-$WORK/decision-pack.md}"
