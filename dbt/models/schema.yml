@@ -94,3 +94,75 @@ models:
       - name: territory_id
         tests:
           - relationships: {arguments: {to: ref('stg_crm_territories'), field: territory_id}}
+
+  - name: int_project_relevance
+    columns:
+      - name: ocid
+        tests: [unique, not_null]
+      - name: relevance
+        tests:
+          - not_null
+          - in_range: {arguments: {min: 0, max: 1}}
+      - name: materials_share
+        tests:
+          - not_null
+          - in_range: {arguments: {min: 0, max: 1}}
+
+  - name: int_win_rates
+    columns:
+      - name: tier
+        tests:
+          - unique
+          - accepted_values: {arguments: {values: ["none", "weak", "active", "strong", "all"]}}
+      - name: win_rate
+        tests:
+          - in_range: {arguments: {min: 0, max: 1}}
+
+  - name: fct_opportunity_scores
+    columns:
+      - name: opp_key
+        tests: [unique, not_null]
+      - name: kind
+        tests:
+          - accepted_values: {arguments: {values: ["award", "tender"]}}
+      - name: p_win
+        tests:
+          - not_null
+          - in_range: {arguments: {min: 0, max: 0.9}}
+      - name: relevance
+        tests:
+          - in_range: {arguments: {min: 0.0001, max: 1}}
+      - name: score
+        tests:
+          - not_null
+          - in_range: {arguments: {min: 0}}
+      - name: value_status
+        tests:
+          - accepted_values: {arguments: {values: ["reported", "estimated"]}}
+
+  - name: mart_opportunity_territory
+    tests:
+      - shares_sum_to_one
+    columns:
+      - name: territory_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_crm_territories'), field: territory_id}}
+
+  - name: mart_must_win
+    columns:
+      - name: opp_key
+        tests: [unique]
+
+  - name: mart_rep_priorities
+    columns:
+      - name: priority
+        tests:
+          - in_range: {arguments: {min: 1, max: 10}}
+      - name: rep_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_crm_reps'), field: rep_id}}
+
+  - name: mart_account_scores
+    columns:
+      - name: company_number
+        tests: [unique, not_null]

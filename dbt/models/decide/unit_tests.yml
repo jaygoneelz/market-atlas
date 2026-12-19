@@ -1,0 +1,62 @@
+unit_tests:
+  - name: most_specific_cpv_prefix_wins_and_text_can_raise_relevance
+    model: int_project_relevance
+    given:
+      - input: ref('int_projects')
+        format: sql
+        rows: |
+          select 'roof' as ocid, ['45261000'] as cpv_codes, '45261000' as cpv_main, 'Roof coverings' as title, '' as description, null::varchar as duplicate_of
+          union all
+          select 'generic', ['45000000'], '45000000', 'Drainage improvements, Elm Road', '', null
+          union all
+          select 'services_first', ['71000000', '45233222'], '71000000', 'Resurfacing works', '', null
+          union all
+          select 'mismatch', ['45261000'], '45261000', 'Replacement windows and doors', '', null
+      - input: ref('cpv_product_relevance')
+        rows:
+          - {cpv_prefix: "45000000", product_line: drainage_groundworks, weight: 0.4}
+          - {cpv_prefix: "452", product_line: concrete_aggregates, weight: 0.6}
+          - {cpv_prefix: "4526", product_line: roofing_cladding, weight: 0.9}
+          - {cpv_prefix: "45261", product_line: roofing_cladding, weight: 1.0}
+          - {cpv_prefix: "45233", product_line: concrete_aggregates, weight: 0.9}
+      - input: ref('text_keywords')
+        rows:
+          - {pattern: '\b(drain\w*)\b', product_line: drainage_groundworks, weight: 0.9}
+          - {pattern: '\b(windows?|doors?)\b', product_line: timber_joinery, weight: 0.9}
+      - input: ref('cpv_materials_share')
+        rows:
+          - {cpv_prefix: "45", label: generic, materials_share: 0.35, reason: x}
+          - {cpv_prefix: "4523", label: roads, materials_share: 0.40, reason: x}
+          - {cpv_prefix: "4526", label: roofing, materials_share: 0.45, reason: x}
+    expect:
+      rows:
+        - {ocid: roof, cpv_relevance: 1.0, relevance: 1.0, best_product_line: roofing_cladding, materials_share: 0.45, generic_cpv: false, cpv_text_mismatch: false}
+        - {ocid: generic, cpv_relevance: 0.4, relevance: 0.9, best_product_line: drainage_groundworks, materials_share: 0.35, generic_cpv: true, cpv_text_mismatch: false}
+        - {ocid: services_first, cpv_relevance: 0.9, relevance: 0.9, best_product_line: concrete_aggregates, materials_share: 0.40, generic_cpv: false, cpv_text_mismatch: false}
+        - {ocid: mismatch, cpv_relevance: 1.0, relevance: 1.0, best_product_line: roofing_cladding, materials_share: 0.45, generic_cpv: false, cpv_text_mismatch: true}
+
+  - name: win_rates_are_smoothed_towards_the_prior
+    model: int_win_rates
+    given:
+      - input: ref('stg_crm_opportunities')
+        format: sql
+        rows: |
+          select 'o1' as crm_account_id, 'won' as stage union all
+          select 'o1', 'lost' union all
+          select 'o2', 'won' union all
+          select 'o3', 'lead'
+      - input: ref('stg_crm_accounts')
+        format: sql
+        rows: |
+          select 'o1' as crm_account_id, 'strong' as relationship union all
+          select 'o2', 'none' union all
+          select 'o3', 'none'
+      - input: ref('assumptions')
+        rows:
+          - {name: win_prior_wins, value: 2, unit: count, reason: x}
+          - {name: win_prior_losses, value: 8, unit: count, reason: x}
+    expect:
+      rows:
+        - {tier: strong, wins: 1, closed: 2, win_rate: 0.25}
+        - {tier: none, wins: 1, closed: 1, win_rate: 0.2727272727272727}
+        - {tier: all, wins: 2, closed: 3, win_rate: 0.3076923076923077}
