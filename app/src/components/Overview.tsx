@@ -20,7 +20,7 @@ export function Overview({ data }: { data: Dataset }) {
     <>
       <section className="lead" aria-labelledby="lead-title">
         <h2 id="lead-title" className="lead__headline">
-          {s.must_win.count} opportunities hold {pct(s.must_win.score_share)} of the weighted score (potential × p(win) × fit) in these notices
+          {s.must_win.count} opportunities hold {pct(s.must_win.score_share)} of the weighted score in these notices
         </h2>
         <dl className="figures">
           <Figure label="Projects in window" value={count(s.projects)} note={`${count(s.opportunities)} scorable opportunities`} />
@@ -34,7 +34,7 @@ export function Overview({ data }: { data: Dataset }) {
           <Figure
             label="Supplier matching"
             value={pct(s.match_eval.auto_correct / s.match_eval.auto_links, 1)}
-            note={`correct when linked automatically, tested on ${count(s.match_eval.suppliers)} suppliers with a Companies House number`}
+            note={`of automatic links right in a blind test on ${count(s.match_eval.suppliers)} suppliers`}
           />
           <Figure
             label="Potential per rep, best vs worst territory"
