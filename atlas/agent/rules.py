@@ -38,6 +38,13 @@ class Candidate:
     is_framework: bool = False
     value_check: bool = False
 
+    def __post_init__(self):
+        # notice titles often carry stray spaces and line breaks
+        self.title = " ".join(self.title.split())
+        self.buyer_name = " ".join(self.buyer_name.split())
+        if self.company_name:
+            self.company_name = " ".join(self.company_name.split())
+
 
 def proposal_id(rule: str, ocid: str, company: str | None) -> str:
     return hashlib.sha1(f"{rule}|{ocid}|{company or ''}".encode()).hexdigest()[:12]

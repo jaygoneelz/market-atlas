@@ -120,3 +120,9 @@ def test_decision_rules(state_dir):
     decide(state_dir, "p1", "approve", "", "jay")
     with pytest.raises(AuditError, match="already"):
         decide(state_dir, "p1", "approve", "", "jay")
+
+
+def test_names_and_titles_are_tidied_for_proposal_text():
+    c = cand(kind="tender", title="Windows Programme \n", buyer_name=" Broadacres  HA", relevance=0.9, value_gbp=5e6,
+             tender_deadline="2027-01-05")
+    assert rules.propose(c, new_account_threshold=1e9)["text"].startswith("Brief: Broadacres HA is tendering Windows Programme, closes 5 Jan 2027.")
