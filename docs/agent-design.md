@@ -13,7 +13,8 @@ The rest of the project exists to feed this agent and to show what it does. Each
  5. resolve    buyer and supplier parties → Account (GB-COH id exact, else fuzzy name + postcode with confidence)
  6. score      potential × p_win × relevance (same formula as the batch pipeline, shared code)
  7. propose    apply rules below, attach evidence, write ProposedActions (status "pending")
- 8. publish    data/snapshots/{date}.json + status.json, commit, Pages rebuilds
+ 8. publish    app/public/data/*.json, build the web app, deploy to GitHub Pages
+ 9. save state  fetched notices, proposals and the decision log go back to the "agent-state" release asset
 ```
 
 ## Rules (each proposal says which rule fired and why)
@@ -23,7 +24,8 @@ The rest of the project exists to feed this agent and to show what it does. Each
 | Award to an Account that's in the CRM, relevance ≥ 0.5 | "Contact {account} about {project} (awarded {date}); estimated materials potential £{z}" | Account owner rep |
 | Award to an Account **not** in the CRM, score in top decile | "Create CRM account for {account} and assign to {rep}; won {project}, potential £{z}" (closes a coverage gap) | Territory lead rep |
 | New tender, relevance ≥ 0.7, value ≥ threshold | "Brief {rep}: {buyer} tendering {project}, closes {deadline}; past winners from this buyer: {accounts}" | Territory rep |
-| Planning or market-engagement notice | "Watch: {buyer} planning {project}" (low priority, no rep task) | Queue only |
+
+A fourth rule for planning and market-engagement notices ("watch this buyer") was in the first design. It isn't built: Find a Tender's planning notices rarely carry a value or a location, so the proposal would have nothing to act on.
 
 Each proposal also carries:
 
@@ -32,8 +34,9 @@ Each proposal also carries:
 
 ## Approval and audit
 
-- **Web app queue:** Approve and Reject buttons with a required reason on reject. In the public demo, decisions are kept in the browser and exportable, and the page says so.
-- **Canonical audit log:** `python -m atlas.agent.approve <id> approve|reject --reason "…"`, or a manual GitHub workflow with the same inputs, appends to `audit/log.jsonl` (who, when, decision, reason, proposal hash). Git history makes the log tamper-evident.
+- **Web app queue:** Approve and Reject buttons, with a required reason on reject. The site is static, so a click is kept in that browser only and the page says so. It then shows the exact command that records the decision for real.
+- **The decision log:** `python -m atlas.agent.audit <id> approve|reject --reason "…"`, or the `decide` workflow with the same inputs (who = the GitHub user who ran it), appends one line to `audit.jsonl`: who, when, decision, reason, a hash of the proposal and the hash of the previous line. Changing or deleting any earlier line breaks the chain. The Actions page re-checks the chain in the browser with WebCrypto, and a test edits a line to prove the check fails. A reject without a reason, an unknown id and a second decision on the same proposal are refused.
+- **No commits from the bot.** I'm the only author on this repo, so the scheduled job never commits. Its state lives in one asset on a release called `agent-state` and is downloaded at the start of each run and uploaded at the end. Both workflows share one concurrency group, so a decision and a daily run never write the state at the same time.
 - This mirrors the "stage edits as proposals for human review" pattern in ontology platforms. Agent writes are proposals, and only a person's action applies them.
 
 ## Failure handling
@@ -49,11 +52,11 @@ Version 1 is deterministic: rules plus templated text, free to run and fully tes
 
 ## Tests
 
-- Recorded API fixtures cover a normal day, an empty day, 429 with Retry-After, 503, a malformed page, and a changed field name.
-- Idempotency: running twice on the same day yields the same proposals.
-- Snapshot fallback works.
-- The rules fire on hand-built cases.
-- The approve CLI appends exactly one audit line.
+- Fetching: next-link paging, construction filter, 429 with Retry-After, Contracts Finder's 403 back-off, per-source URL parameters (`tests/test_ocds.py`).
+- Fallback: a source returning 503 is marked stale, keeps its high-water mark and leaves no partial file; an empty weekday is noted but not stale; old files are pruned (`tests/test_agent.py`).
+- Rules on hand-built cases: contact, create account (top decile only), tender brief (value and fit), flags, per-rep cap, de-duplication against earlier proposals, expiry.
+- Decision log: chaining, tamper detection, reason required on reject, no second decision.
+- Idempotency checked by running twice on the same notices: the second run proposed nothing new (37 considered, 10 already proposed, 0 new).
 
 ## What it measures
 

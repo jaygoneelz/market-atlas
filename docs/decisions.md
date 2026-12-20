@@ -36,3 +36,12 @@
 - **Framework ceilings.** The first must-win list was 14 items, mostly £800–900m frameworks. Framework/DPS values now count at a quarter (stated assumption), which gives 27 items holding 51% of score. Public value is concentrated, so the list stays short.
 - **"Confirm scope" flag at £100m.** A rule relative to the CPV median flagged everything at the top, so it told the reader nothing. A plain threshold is honest about what it is.
 - **Rebalance caps.** Moving people on three months of public-sector data is premature; the pack says so and proposes a bounded first step (46 reps) rather than the full proportional allocation.
+
+## 2026-12-20 — Phase 3: agent, web app, MCP server
+- **The scheduled job doesn't commit.** I'm the only author on this repo, so a bot commit each morning was out. State goes to one asset on an `agent-state` release instead; the site is built from it and deployed with the Pages actions.
+- **The decision log is a hash chain, not git history.** Without commits, git can't make the log tamper-evident, so each line carries the hash of the line before. The browser re-checks it.
+- **The web app is static.** An Approve click is kept in that browser and shows the command (or `decide` workflow) that records it properly. A shared write path would need a server and accounts, which is out of scope for a free demo.
+- **Matching in the browser is a port, tested against the Python.** The first TypeScript Jaro–Winkler disagreed with rapidfuzz (0.587 vs 0.604). rapidfuzz halves transpositions with integer division and boosts only above 0.7; with both changes the TS port agrees with the Python output on a fixture of name-normalisation cases and scored pairs.
+- **A customer list never leaves the browser.** The "Your list" page reads the CSV locally and matches it against award winners; nothing is uploaded.
+- **Accessibility checks found three things:** wide tables that scroll sideways weren't keyboard-focusable, a figure note sat inside a `<dl>` as a `<p>`, and a focus target used `aria-label` on a plain `<div>`. All fixed; axe (WCAG 2.1 AA) now passes on every page and on a phone width.
+- **The first live run stored the fetch high-water mark without a UTC offset.** Harmless today, but it would compare badly with aware times, so it's now written with `+00:00`.

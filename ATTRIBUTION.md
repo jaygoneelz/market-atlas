@@ -6,13 +6,15 @@
 | Contracts Finder notices (OCDS API) | Cabinet Office | Open Government Licence v3.0 |
 | Free Company Data Product | Companies House | Companies House places no restrictions on reuse of register information; attributed here |
 | National Statistics Postcode Lookup (August 2026), used to build `data/reference/postcode_district_itl1.csv` | Office for National Statistics | Open Government Licence v3.0 |
-| Output in the construction industry (planned for later phases) | Office for National Statistics | Open Government Licence v3.0 |
+| International Territorial Level 1 (January 2021) boundaries, generalised clipped (BUC), simplified into `app/src/data/regions.json` for the map | Office for National Statistics | Open Government Licence v3.0 |
 
 Contains public sector information licensed under the Open Government Licence v3.0.
 
 Contains OS data © Crown copyright and database right 2026.
 Contains Royal Mail data © Royal Mail copyright and database right 2026.
 Source: Office for National Statistics licensed under the Open Government Licence v.3.0.
+
+Barlow and Barlow Condensed fonts (in `app/src/fonts`) are © 2017 The Barlow Project Authors, under the SIL Open Font License 1.1 (`app/src/fonts/OFL.txt`).
 
 Northern Ireland (BT) postcodes are **not** taken from the NSPL, because that data carries a separate Land and Property
 Services licence. BT postcodes are mapped to Northern Ireland by rule.

@@ -24,3 +24,39 @@ jobs:
         run: python -m pytest -q
       - name: Sample pipeline with dbt data tests
         run: scripts/run_sample.sh
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            mcp/package-lock.json
+      - run: npm ci
+        working-directory: app
+      - run: npm ci
+        working-directory: mcp
+      - name: Type check (app and MCP server)
+        run: npm run typecheck
+        working-directory: app
+      - name: Unit tests (app and MCP tools)
+        run: npm test
+        working-directory: app
+      - name: Build
+        run: npm run build
+        working-directory: app
+      - name: Browser and WCAG 2.1 AA tests
+        working-directory: app
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - name: MCP server smoke test over stdio
+        working-directory: mcp
+        run: |
+          npm run build
+          npm run smoke
