@@ -5,7 +5,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 USER_AGENT = "market-atlas/0.1 (+https://github.com/jaygoneelz)"
@@ -39,6 +39,7 @@ class FetchResult:
     releases: int = 0
     kept: int = 0
     cursor_end: str | None = None
+    splits: int = 0
     errors: list[str] = field(default_factory=list)
 
 
@@ -94,36 +95,68 @@ def first_page_url(source: str, start: datetime, end: datetime, limit: int = 100
     return f"{cfg['url']}?{urllib.parse.urlencode(params)}"
 
 
+# Contracts Finder's search sometimes stops giving a next link part-way through (after 800 or 1,300 results on long
+# windows, and after one page on 5 Oct 2026), silently losing the oldest notices. A query that ends on a full page with
+# no next link may have been cut off, so it is asked again in two halves; a few complete windows get split needlessly.
+CHUNK = {"fts": timedelta(days=7), "cf": timedelta(days=1)}
+MIN_SPLIT = timedelta(hours=1)
+PAGE_SIZE = 100
+
+
+def _fetch_window(source, start, end, out, seen, result, construction_only, get, pause, max_pages):
+    """One query. Returns True if it may have been cut off: it ended on a full page with no next link."""
+    url = first_page_url(source, start, end, limit=PAGE_SIZE)
+    ran_out, last_len = False, 0
+    while url and result.pages < max_pages:
+        page = get(url)
+        result.pages += 1
+        releases = page.get("releases") or []
+        result.releases += len(releases)
+        last_len = len(releases)
+        for r in releases:
+            key = r.get("id") or (r.get("ocid"), r.get("date"))
+            if key in seen:
+                continue
+            seen.add(key)
+            if construction_only and not is_construction(r):
+                continue
+            r["_source"] = source
+            out.write(json.dumps(r, ensure_ascii=False) + "\n")
+            result.kept += 1
+        next_url = (page.get("links") or {}).get("next")
+        if not releases or next_url == url:
+            break
+        if not next_url:
+            ran_out = True
+            break
+        url = next_url
+        result.cursor_end = url
+        if pause:
+            time.sleep(pause)
+    return ran_out and last_len >= PAGE_SIZE
+
+
 def fetch(source: str, start: datetime, end: datetime, out_path: Path, construction_only: bool = True,
           get=_get, pause: float = 0.3, max_pages: int = 100_000) -> FetchResult:
-    """Page through an OCDS endpoint and append matching releases to a gzipped JSONL file."""
+    """Page through an OCDS endpoint in short windows and append matching releases to a gzipped JSONL file."""
     result = FetchResult(source=source)
-    url = first_page_url(source, start, end)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     seen = set()
+    windows = []
+    t = start
+    while t < end:
+        windows.append((t, min(t + CHUNK[source], end)))
+        t = windows[-1][1]
     with gzip.open(out_path, "wt", encoding="utf-8") as out:
-        while url and result.pages < max_pages:
-            page = get(url)
-            result.pages += 1
-            releases = page.get("releases") or []
-            result.releases += len(releases)
-            for r in releases:
-                key = r.get("id") or (r.get("ocid"), r.get("date"))
-                if key in seen:
-                    continue
-                seen.add(key)
-                if construction_only and not is_construction(r):
-                    continue
-                r["_source"] = source
-                out.write(json.dumps(r, ensure_ascii=False) + "\n")
-                result.kept += 1
-            next_url = (page.get("links") or {}).get("next")
-            if not releases or next_url == url:
-                break
-            url = next_url
-            result.cursor_end = url
-            if pause:
-                time.sleep(pause)
+        while windows:
+            a, b = windows.pop(0)
+            if _fetch_window(source, a, b, out, seen, result, construction_only, get, pause, max_pages):
+                if b - a > MIN_SPLIT:
+                    mid = a + (b - a) / 2
+                    windows[:0] = [(a, mid), (mid, b)]
+                    result.splits += 1
+                else:
+                    result.errors.append(f"{a:%Y-%m-%d %H:%M}: still cut off at the smallest window")
     return result
 
 

@@ -28,25 +28,27 @@ questions were: which projects should we chase, which winners aren't in our CRM,
 can a daily feed of proposed actions help reps? I kept automatic emails and CRM writes out of scope; every action is
 approved by a person. ([pilot plan](docs/pilot-plan.md))
 
-**2. Data.** Three months of notices (1 Sept to 1 Dec 2026): 30,152 Find a Tender and 7,905 Contracts Finder
-releases, of which 3,149 carried a construction code. They roll up to 2,602 projects. Suppliers are matched to the
-Companies House register, and postcodes to regions through the ONS postcode lookup. PySpark does the cleaning and
+**2. Data.** Three months of notices (1 Sept to 1 Dec 2026): 30,152 Find a Tender and 9,552 Contracts Finder
+releases, of which 3,294 carried a construction code. They roll up to 2,741 projects. Suppliers are matched to the
+Companies House register, and postcodes to regions through the ONS postcode lookup. Contracts Finder's search
+quietly stops paging part-way through long date ranges, so the fetcher asks for one day at a time and re-asks any
+window that ends on a full page; my first pass had lost about one in six of its notices. PySpark does the cleaning and
 matching, and dbt on DuckDB builds the models. ([design](docs/design.md), [data-quality report](docs/data-quality.md))
 
 **3. Supplier matching, measured.** Only 30% of award rows carry a company number. To test name-and-postcode matching
-I hid the number on the 431 suppliers that have one and matched them blind: 385 were auto-linked and 382 of those
-were right (99.2%). Lower-confidence matches go to a review band rather than being trusted.
+I hid the number on the 463 suppliers that have one and matched them blind: 407 were auto-linked and 404 of those
+were right (99.3%). Lower-confidence matches go to a review band rather than being trusted.
 
 **4. Scoring.** Each opportunity is scored as value × materials share × chance of winning × product fit. Every
-weight is a seed file with its reason written next to it, and the decision pack prints all of them. 2,012
-opportunities score to £4,206.0m of materials potential. 27 of them (1.3%) hold 51% of the total score: that's the
+weight is a seed file with its reason written next to it, and the decision pack prints all of them. 2,109
+opportunities score to £4,262.2m of materials potential. 29 of them (1.4%) hold 51% of the total score: that's the
 must-win list. ([decision pack](docs/decision-pack.md))
 
-**5. Decisions (synthetic CRM).** 318 of the 539 companies that won work in the window aren't in the synthetic CRM.
+**5. Decisions (synthetic CRM).** 345 of the 585 companies that won work in the window aren't in the synthetic CRM.
 The generator sets roughly that share, so this shows the method working rather than a finding; with a real customer
 list, the same query gives the real gap.
-Potential per rep varies 104× between the best- and worst-served territories. A bounded rebalance that moves 46 of
-300 reps brings that to 39×, without changing headcount. The central case is £1,792.1m of new pipeline for 13.9 rep
+Potential per rep varies 104× between the best- and worst-served territories. A bounded rebalance that moves 47 of
+300 reps brings that to 39×, without changing headcount. The central case is £1,873.3m of new pipeline for 14.3 rep
 FTE of effort. Each of these figures comes from generated CRM data, and the pack shows the cautious and optimistic
 cases next to it.
 
@@ -72,15 +74,15 @@ are in [docs/decisions.md](docs/decisions.md).
 
 | Figure | Value | Data | Reproduce with |
 |---|---|---|---|
-| Construction releases in window | 3,149 of 38,057 | real | `scripts/run_full.sh 2026-09-01 2026-12-01`, then `docs/data-quality.md` §1 |
-| Projects after de-duplication | 2,602 | real | same, §1 |
-| Blind supplier-match precision (auto band) | 382 of 385, 99.2% | real | same, §2 |
-| Opportunities scored / materials potential | 2,012 / £4,206.0m | real values, assumed shares | `docs/decision-pack.md` §1 |
-| Must-win share of total score | 27 items, 51% | uses synthetic win rates | decision pack §2 |
-| Award winners missing from the CRM | 318 of 539 | **synthetic CRM** | `docs/data-quality.md` §5 |
-| Territory imbalance before / after | 104× / 39× (46 reps moved) | **synthetic CRM** | decision pack §4 |
-| Central new pipeline / rep FTE | £1,792.1m / 13.9 | **synthetic CRM** | decision pack §6 |
-| Agent proposals in the committed snapshot | 63 | **synthetic CRM** | `scripts/demo_snapshot.sh data/raw/notices 2026-12-01T06:17:00Z` |
+| Construction releases in window | 3,294 of 39,704 | real | `scripts/run_full.sh 2026-09-01 2026-12-01`, then `docs/data-quality.md` §1 |
+| Projects after de-duplication | 2,741 | real | same, §1 |
+| Blind supplier-match precision (auto band) | 404 of 407, 99.3% | real | same, §2 |
+| Opportunities scored / materials potential | 2,109 / £4,262.2m | real values, assumed shares | `docs/decision-pack.md` §1 |
+| Must-win share of total score | 29 items, 51% | uses synthetic win rates | decision pack §2 |
+| Award winners missing from the CRM | 345 of 585 | **synthetic CRM** | `docs/data-quality.md` §5 |
+| Territory imbalance before / after | 104× / 39× (47 reps moved) | **synthetic CRM** | decision pack §4 |
+| Central new pipeline / rep FTE | £1,873.3m / 14.3 | **synthetic CRM** | decision pack §6 |
+| Agent proposals in the committed snapshot | 66 | **synthetic CRM** | `scripts/demo_snapshot.sh data/raw/notices 2026-12-01T06:17:00Z` |
 
 The full run reads the notices as published, so a fresh fetch of the same window can differ slightly if notices were
 corrected afterwards. The committed sample gives the same results on every run.

@@ -126,3 +126,15 @@ def test_names_and_titles_are_tidied_for_proposal_text():
     c = cand(kind="tender", title="Windows Programme \n", buyer_name=" Broadacres  HA", relevance=0.9, value_gbp=5e6,
              tender_deadline="2027-01-05")
     assert rules.propose(c, new_account_threshold=1e9)["text"].startswith("Brief: Broadacres HA is tendering Windows Programme, closes 5 Jan 2027.")
+
+
+def test_state_from_an_older_fetcher_refetches_the_window(tmp_path):
+    from atlas.agent.state import AgentState
+    p = tmp_path / "state.json"
+    p.write_text(json.dumps({"sources": {"cf": {"high_water": "2026-12-19T06:17:00+00:00"}}, "last_run": None,
+                             "last_success": None}))
+    s = AgentState.load(p)
+    assert s.sources["cf"].high_water is None
+    s.sources["cf"].high_water = "2026-12-20T06:17:00+00:00"
+    s.save(p)
+    assert AgentState.load(p).sources["cf"].high_water == "2026-12-20T06:17:00+00:00"

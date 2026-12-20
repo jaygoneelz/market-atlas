@@ -75,3 +75,29 @@ def test_first_page_url_uses_each_sources_parameters():
     u = ocds.first_page_url("cf", datetime(2026, 9, 1), datetime(2026, 9, 8))
     assert "publishedFrom=2026-09-01T00%3A00%3A00" in u and "limit=100" in u
     assert "updatedFrom" in ocds.first_page_url("fts", datetime(2026, 9, 1), datetime(2026, 9, 8))
+
+
+def test_cut_off_windows_are_split_until_nothing_is_lost(tmp_path):
+    # a fake Contracts Finder: newest first, 100 per page, and no next link after 600 results
+    from urllib.parse import parse_qs, urlparse
+    from datetime import timedelta
+
+    day = datetime(2026, 10, 1)
+    notices = [{"id": f"n{i}", "ocid": f"o{i}", "date": (day + timedelta(minutes=i)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                "tender": {"classification": {"id": "45000000"}}} for i in range(1400)]
+
+    def get(url):
+        q = parse_qs(urlparse(url).query)
+        a, b = (datetime.fromisoformat(q[k][0]) for k in ("publishedFrom", "publishedTo"))
+        offset = int(q.get("offset", ["0"])[0])
+        hits = sorted((n for n in notices if a <= datetime.fromisoformat(n["date"][:19]) < b),
+                      key=lambda n: n["date"], reverse=True)[:600]
+        page = hits[offset:offset + 100]
+        more = offset + 100 < len(hits)
+        return {"releases": page, "links": {"next": f"{url.split('&offset')[0]}&offset={offset + 100}"} if more else {}}
+
+    out = tmp_path / "cf.jsonl.gz"
+    r = ocds.fetch("cf", day, day + timedelta(days=1), out, get=get, pause=0)
+    ids = {json.loads(line)["id"] for line in gzip.open(out, "rt")}
+    assert ids == {n["id"] for n in notices}
+    assert r.splits >= 1 and not r.errors
