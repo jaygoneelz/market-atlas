@@ -92,7 +92,7 @@ export function findMustWin(data: Dataset, args: MustWinArgs) {
     without_crm_contact: !!args.withoutCrmContact,
     matches: rows.length,
     items: rows.slice(0, limit).map(brief),
-    note: `${SYNTHETIC} "No CRM contact" means the winning company isn't in that CRM or has no contacts recorded; open tenders have no winner yet, so they are left out of that filter.`,
+    note: `${SYNTHETIC} "No CRM contact" means the winning company isn't in that CRM or has no contacts recorded; tenders not yet awarded have no winner, so they are left out of that filter.`,
   }
   if (!rows.length && scope === 'must_win') {
     const wider = mustWinRows(data, args, 'all').rows.slice(0, 5).map(brief)

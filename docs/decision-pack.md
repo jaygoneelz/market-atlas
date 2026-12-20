@@ -1,6 +1,6 @@
 # Decision pack
 
-Generated 2026-12-20 01:51 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
+Generated 2026-12-20 02:30 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
 
 > Project values, buyers, winners and locations are **real public data**. Win rates, CRM coverage, reps, territories and anything priced in revenue come from the **synthetic CRM** of the fictional supplier and describe no real company. Every assumption is listed in section 7 next to its value.
 
@@ -10,13 +10,13 @@ Generated 2026-12-20 01:51 UTC by `python -m atlas.report.decision_pack`. Opport
 score = potential_gbp × p_win × relevance
 potential_gbp = value × materials_share[CPV group]   (framework/DPS values × framework_value_factor)
 p_win = smoothed win rate for the account's CRM relationship tier
-        × not_in_crm_factor if the winner isn't in the CRM, or base rate × tender_stage_factor for open tenders
+        × not_in_crm_factor if the winner isn't in the CRM, or base rate × tender_stage_factor for tenders not yet awarded
         capped at p_win_cap
 relevance = best product-line weight from the most specific CPV code, or from keywords in the notice text
 ```
 The product line shown is the one with that best weight. When lines tie (common for general building codes) and the notice text doesn't break the tie, it shows `several` rather than picking one.
 
-2,012 opportunities scored: awards won by a known company plus open tenders. Their combined market potential is £4,206.0m. 306 use an estimated value (missing, shared or suspect in the notice); 479 are frameworks or DPS; 60 have a published value of £100m or more.
+2,012 opportunities scored: awards won by a known company plus tenders not yet awarded. Their combined market potential is £4,206.0m. 306 use an estimated value (missing, shared or suspect in the notice); 479 are frameworks or DPS; 60 have a published value of £100m or more.
 
 | Kind | Opportunities | Market potential | Score | Mean p_win |
 |---|---|---|---|---|

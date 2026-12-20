@@ -58,7 +58,7 @@ server.registerTool(
   'search_opportunities',
   {
     title: 'Search opportunities',
-    description: 'Search scored awards and open tenders by text (title, buyer, winner), place, product line or kind, highest score first.',
+    description: 'Search scored awards and tenders not yet awarded by text (title, buyer, winner), place, product line or kind, highest score first.',
     inputSchema: {
       query: z.string().optional(),
       place,

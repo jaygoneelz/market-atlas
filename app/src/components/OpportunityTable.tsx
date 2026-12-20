@@ -34,7 +34,7 @@ export function OpportunityTable({ rows, caption, showRank = false }: { rows: Op
                     <div className="small muted">{o.in_crm ? 'in CRM' : 'not in CRM'}</div>
                   </>
                 ) : (
-                  <span className="muted">open tender</span>
+                  <span className="muted">no award yet</span>
                 )}
               </td>
               <td>{productLine(o.best_product_line)}</td>

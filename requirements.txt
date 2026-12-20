@@ -6,3 +6,5 @@ dbt-duckdb>=1.9
 rapidfuzz>=3.9
 Faker>=30
 pytest>=8
+reportlab>=4.0,<6
+pypdf>=4,<7

@@ -116,7 +116,7 @@ potential_gbp = value × materials_share[CPV group]
 
 p_win         = (wins_tier + 2) / (closed_tier + 10)          # Beta(2,8) prior, tier = CRM relationship
                 × not_in_crm_factor   if the winning company isn't in the CRM
-                base rate × tender_stage_factor for open tenders (no winner yet)
+                base rate × tender_stage_factor for tenders not yet awarded
                 capped at p_win_cap                           # win history is synthetic
 
 relevance     = best product-line weight from the most specific matching CPV prefix,

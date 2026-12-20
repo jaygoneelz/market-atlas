@@ -67,11 +67,11 @@ def build(db: Path, manifest: Path) -> str:
          "\n## 1. How each opportunity is scored",
          "\n```\nscore = potential_gbp × p_win × relevance\npotential_gbp = value × materials_share[CPV group]   "
          "(framework/DPS values × framework_value_factor)\np_win = smoothed win rate for the account's CRM relationship tier"
-         "\n        × not_in_crm_factor if the winner isn't in the CRM, or base rate × tender_stage_factor for open tenders"
+         "\n        × not_in_crm_factor if the winner isn't in the CRM, or base rate × tender_stage_factor for tenders not yet awarded"
          "\n        capped at p_win_cap\nrelevance = best product-line weight from the most specific CPV code, or from keywords "
          "in the notice text\n```\nThe product line shown is the one with that best weight. When lines tie (common for "
          "general building codes) and the notice text doesn't break the tie, it shows `several` rather than picking one.",
-         f"\n{totals[0]:,} opportunities scored: awards won by a known company plus open tenders. Their combined market "
+         f"\n{totals[0]:,} opportunities scored: awards won by a known company plus tenders not yet awarded. Their combined market "
          f"potential is {money(totals[2])}. {totals[3]:,} use an estimated value (missing, shared or suspect in the notice); "
          f"{totals[4]:,} are frameworks or DPS; {totals[5]:,} have a published value of £100m or more.\n",
          table([(k, f"{n:,}", money(p), money(s), f"{w:.3f}") for k, n, p, s, w in by_kind],

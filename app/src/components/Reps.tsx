@@ -56,7 +56,7 @@ export function Reps({ data }: { data: Dataset }) {
                   <h3>{o.notice_url ? <a href={o.notice_url}>{o.title}</a> : o.title}</h3>
                   <p className="small muted">
                     {o.buyer_name}
-                    {o.company_name ? ` · winner ${o.company_name}` : ' · open tender'} · {productLine(o.best_product_line)} · assigned by {i.why}
+                    {o.company_name ? ` · winner ${o.company_name}` : ' · no award yet'} · {productLine(o.best_product_line)} · assigned by {i.why}
                   </p>
                 </div>
               </div>
