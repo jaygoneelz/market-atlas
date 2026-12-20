@@ -55,7 +55,7 @@ cases next to it.
 **6. The agent.** A GitHub Actions job runs at 06:17 UTC. It fetches what's new, rebuilds everything, applies three
 rules (contact a known winner, create an account for a high-scoring unknown one, brief a rep on a fitting tender),
 and publishes the site. If one source is down, it keeps that source's last good data and says so on the site. On a
-test run against the live APIs it picked up 173 new notices and made 47 proposals in under three minutes.
+test run against the live APIs it picked up 173 new notices and made 43 proposals in about three minutes.
 ([agent design](docs/agent-design.md))
 
 **7. Human approval and audit.** Approve or reject happens in the [`decide` workflow](.github/workflows/decide.yml) or
