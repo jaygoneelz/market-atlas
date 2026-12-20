@@ -17,3 +17,7 @@ node_modules/
 dist/
 dbt/.user.yml
 data/agent/
+mcp/node_modules/
+mcp/dist/
+app/test-results/
+app/playwright-report/

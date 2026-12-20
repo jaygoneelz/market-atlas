@@ -1,0 +1,60 @@
+{
+ "normalise": {
+  "MORGAN SINDALL CONSTRUCTION & INFRASTRUCTURE LTD": "morgan sindall construction and infrastructure",
+  "J C Watson Mechanical Limited": "jc watson mechanical",
+  "Smith Bros T/A Smith Builders": "smith brothers",
+  "Café Construction (UK) Ltd.": "cafe construction",
+  "A & B Roofing (UK) Ltd": "a and b roofing",
+  "The Hartley Group PLC": "hartley"
+ },
+ "pairs": [
+  {
+   "a": "Acme Roofing Ltd",
+   "b": "ACME ROOFING LIMITED",
+   "pa": "LS2 7AA",
+   "pb": "LS2 7AA",
+   "name": 1.0,
+   "conf": 1.0
+  },
+  {
+   "a": "Acme Rofing Ltd",
+   "b": "ACME ROOFING LIMITED",
+   "pa": "LS2 8ZZ",
+   "pb": "LS2 7AA",
+   "name": 0.969928,
+   "conf": 0.8889
+  },
+  {
+   "a": "Jc Watson Mechanicl Ltd",
+   "b": "J C WATSON MECHANICAL LIMITED",
+   "pa": null,
+   "pb": "CM13 3BE",
+   "name": 0.982179,
+   "conf": 0.9036
+  },
+  {
+   "a": "Velta Construction",
+   "b": "Northgate Plumbing Ltd",
+   "pa": "CF37 5YR",
+   "pb": "LS1 1AA",
+   "name": 0.440741,
+   "conf": 0.3085
+  },
+  {
+   "a": "Willmott Dixon Construction Limited",
+   "b": "WILLMOTT DIXON LIMITED",
+   "pa": "SG6 1BF",
+   "pb": "SG6 1BF",
+   "name": 0.951852,
+   "conf": 0.9663
+  },
+  {
+   "a": "Kier",
+   "b": "KIER CONSTRUCTION LIMITED",
+   "pa": null,
+   "pb": null,
+   "name": 0.923529,
+   "conf": 0.8496
+  }
+ ]
+}

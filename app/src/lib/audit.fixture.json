@@ -1,0 +1,24 @@
+[
+ {
+  "at": "2026-12-20T00:34:10+00:00",
+  "by": "jay",
+  "decision": "approve",
+  "hash": "48346527bf7cff9eeef25ae63c900e1fbaf3c260d40fb7f65043ff278474cfd4",
+  "prev_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+  "proposal_hash": "4cf24b3d2e0ed71aac0a92d872a448f51e396be0382ab067038c703976757e5f",
+  "proposal_id": "770d909f22bd",
+  "reason": "",
+  "seq": 1
+ },
+ {
+  "at": "2026-12-20T00:34:10+00:00",
+  "by": "jay",
+  "decision": "reject",
+  "hash": "7f2ea3cd10c48b9b57e8f8cefc49ed32f61f21543be89d34375a0b3207d5141f",
+  "prev_hash": "48346527bf7cff9eeef25ae63c900e1fbaf3c260d40fb7f65043ff278474cfd4",
+  "proposal_hash": "e4cc008abca3cdb416d93a1d849d7447c0bfe987ccc8a552c224f98827984278",
+  "proposal_id": "8ce431855102",
+  "reason": "Already supplying them through a merchant",
+  "seq": 2
+ }
+]
