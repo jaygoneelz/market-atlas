@@ -18,8 +18,13 @@ python3 -m atlas.spark.clean_notices --notices "$NOTICES" --out "$WORK"
 step "match award suppliers to Companies House (PySpark)"
 python3 -m atlas.spark.resolve --what suppliers --work "$WORK" --companies "$COMPANIES"
 
-step "generate synthetic CRM"
-python3 -m atlas.synth.crm --companies "$COMPANIES" --winners "$WORK/supplier_matches/*.parquet" --out "$WORK/crm" --as-of "$ATLAS_AS_OF"
+if [ -n "${FROZEN_CRM:-}" ]; then
+  step "use frozen synthetic CRM from $FROZEN_CRM"
+  rm -rf "$WORK/crm" && mkdir -p "$WORK/crm" && cp "$FROZEN_CRM"/*.parquet "$FROZEN_CRM"/settings.json "$WORK/crm/"
+else
+  step "generate synthetic CRM"
+  python3 -m atlas.synth.crm --companies "$COMPANIES" --winners "$WORK/supplier_matches/*.parquet" --out "$WORK/crm" --as-of "$ATLAS_AS_OF"
+fi
 
 step "match synthetic CRM to Companies House (PySpark)"
 python3 -m atlas.spark.resolve --what crm --work "$WORK" --companies "$COMPANIES"

@@ -1,0 +1,16 @@
+{
+  "supplier": "Fernbrook Building Products (fictional)",
+  "seed": 20261219,
+  "reps": 300,
+  "accounts": 9000,
+  "opportunities": 42000,
+  "award_winner_share_in_crm": 0.45,
+  "no_real_company_share": 0.04,
+  "duplicate_share": 0.06,
+  "missing_postcode_share": 0.15,
+  "postcode_typo_share": 0.03,
+  "name_noise_share": 0.55,
+  "missing_value_share": 0.08,
+  "stale_open_share": 0.25,
+  "as_of": "2026-12-01"
+}

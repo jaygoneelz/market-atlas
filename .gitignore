@@ -16,3 +16,4 @@ derby.log
 node_modules/
 dist/
 dbt/.user.yml
+data/agent/
