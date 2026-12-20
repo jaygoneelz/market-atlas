@@ -35,7 +35,7 @@ def test_award_to_unknown_company_only_proposed_when_score_is_high():
 def test_tender_brief_names_past_winners_and_needs_value_and_fit():
     p = rules.propose(cand(kind="tender", company_number=None, company_name=None, tender_deadline="2027-01-15 12:00:00",
                            past_winners=["A LTD", "B LTD"]), 1e9)
-    assert p["rule"] == "brief_tender" and "closes 2027-01-15" in p["text"] and "A LTD, B LTD" in p["text"]
+    assert p["rule"] == "brief_tender" and "closes 15 Jan 2027" in p["text"] and "A LTD, B LTD" in p["text"]
     assert rules.propose(cand(kind="tender", value_gbp=10_000), 1e9) is None
     assert rules.propose(cand(kind="tender", relevance=0.4), 1e9) is None
 
@@ -77,7 +77,7 @@ def test_failed_source_is_marked_stale_and_keeps_its_high_water(tmp_path):
     assert status["fts"]["stale"] and "503" in status["fts"]["note"]
     assert state.sources["fts"].high_water == "2026-12-02T06:17:00"
     assert not list(tmp_path.glob("fts-*"))
-    assert not status["cf"]["stale"] and state.sources["cf"].high_water == "2026-12-03T06:17:00"
+    assert not status["cf"]["stale"] and state.sources["cf"].high_water == "2026-12-03T06:17:00+00:00"
 
 
 def test_empty_weekday_is_noted_but_not_stale(tmp_path):

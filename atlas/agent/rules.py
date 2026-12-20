@@ -59,7 +59,7 @@ def propose(c: Candidate, new_account_threshold: float) -> dict | None:
     elif c.kind == "tender" and c.relevance >= BRIEF_MIN_RELEVANCE and c.value_gbp >= BRIEF_MIN_VALUE:
         rule = "brief_tender"
         winners = ", ".join(c.past_winners[:3]) if c.past_winners else "none seen in this window"
-        closes = f", closes {c.tender_deadline[:10]}" if c.tender_deadline else ""
+        closes = f", closes {datetime.fromisoformat(c.tender_deadline[:10]):%-d %b %Y}" if c.tender_deadline else ""
         text = (f"Brief: {c.buyer_name} is tendering {c.title}{closes}. "
                 f"Past winners from this buyer: {winners}")
     else:

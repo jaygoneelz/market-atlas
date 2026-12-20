@@ -1,0 +1,48 @@
+name: decide
+
+on:
+  workflow_dispatch:
+    inputs:
+      proposal_id:
+        description: Proposal id (12 characters, shown on the Actions page)
+        required: true
+      decision:
+        type: choice
+        options: [approve, reject]
+        required: true
+      reason:
+        description: Required when rejecting
+        required: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: agent-state
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  STATE: ${{ github.workspace }}/data/agent
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: scripts/ci/state.sh pull "$STATE"
+      - name: Record the decision
+        env:
+          ID: ${{ inputs.proposal_id }}
+          DECISION: ${{ inputs.decision }}
+          REASON: ${{ inputs.reason }}
+          BY: ${{ github.actor }}
+        run: python -m atlas.agent.audit "$ID" "$DECISION" --reason "$REASON" --by "$BY" --state "$STATE"
+      - run: scripts/ci/state.sh push "$STATE"
+      - name: Republish the site with the new decision
+        run: gh workflow run agent-daily.yml --ref "${{ github.ref_name }}"

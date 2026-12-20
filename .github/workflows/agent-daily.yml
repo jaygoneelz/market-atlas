@@ -1,0 +1,93 @@
+name: agent-daily
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: agent-state
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  STATE: ${{ github.workspace }}/data/agent
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: pip install -r requirements.txt
+
+      - name: Restore saved state
+        run: scripts/ci/state.sh pull "$STATE"
+
+      - name: Month key for the Companies House snapshot
+        id: month
+        run: echo "key=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/companies_house
+          key: companies-house-${{ steps.month.outputs.key }}
+      - name: Companies House extract
+        # uses yesterday's notices to pick extra companies; a brand-new winner is picked up on the next run
+        run: python -m atlas.ingest.companies_house --out data/full/companies.parquet --notices "$STATE/raw"
+
+      - name: Run the agent
+        id: agent
+        run: |
+          set +e
+          python -m atlas.agent.run --state "$STATE"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 2 means every source failed and the last good snapshot was kept: still publish, then fail the job
+          [ $code -eq 0 ] || [ $code -eq 2 ]
+
+      - name: Save state
+        run: scripts/ci/state.sh push "$STATE"
+
+      - name: Build the web app
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+      - name: Fail if every source failed
+        if: steps.agent.outputs.code == '2'
+        run: |
+          echo "::error::Both notice sources failed; the site shows the last good snapshot."
+          exit 1
+
+  deploy:
+    needs: scan
+    if: ${{ !cancelled() && needs.scan.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

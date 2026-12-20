@@ -32,7 +32,7 @@ def fetch_sources(state: AgentState, raw: Path, now: datetime, fetcher=fetch) ->
             result = fetcher(source, start, end, out)
             if result.pages == 0:
                 raise SourceError("no pages returned")
-            s.high_water, s.last_ok, s.last_error, s.stale, s.last_count = end.isoformat(), now_iso(), None, False, result.kept
+            s.high_water, s.last_ok, s.last_error, s.stale, s.last_count = now.isoformat(timespec="seconds"), now_iso(), None, False, result.kept
             if result.kept == 0 and now.weekday() < 5:
                 s.last_error = "no construction notices published since the last run"
         except (SourceError, OSError, ValueError) as e:
