@@ -28,15 +28,21 @@ lines as (
            c.w as cpv_w, t.w as text_w, greatest(coalesce(c.w, 0), coalesce(t.w, 0)) as w
     from cpv_lines c full outer join text_lines t using (ocid, product_line)
 ),
+ranked as (select *, max(w) over (partition by ocid) as top_w from lines),
 per_project as (
     select ocid,
            max(cpv_w) as cpv_relevance,
            max(text_w) as text_relevance,
            max(w) as relevance,
-           arg_max(product_line, w) as best_product_line,
+           -- a tie at the top is settled by the notice text; if the text doesn't settle it, no single line is named
+           case
+               when count(*) filter (where w = top_w) = 1 then first(product_line) filter (where w = top_w)
+               when count(*) filter (where w = top_w and text_w = top_w) = 1 then first(product_line) filter (where w = top_w and text_w = top_w)
+               else 'several'
+           end as best_product_line,
            list(distinct product_line order by product_line) filter (where cpv_w >= 0.5) as cpv_lines,
            list(distinct product_line order by product_line) filter (where text_w is not null) as text_lines
-    from lines group by 1
+    from ranked group by 1
 ),
 materials as (
     select p.ocid, s.materials_share, s.label as cpv_group,

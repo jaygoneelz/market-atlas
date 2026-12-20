@@ -71,7 +71,7 @@ def candidates(db: Path, since: datetime) -> tuple[list[rules.Candidate], float]
                                 from fct_opportunity_scores where kind = 'award'""").fetchone()[0] or 0
     rows = con.execute("""
         with home as (
-            select opp_key, arg_max(territory_id, share) as territory_id from mart_opportunity_territory group by 1
+            select opp_key, first(territory_id order by share desc, territory_id) as territory_id from mart_opportunity_territory group by 1
         ),
         lead as (select territory_id, min(rep_id) as rep_id from stg_crm_reps group by 1),
         past as (

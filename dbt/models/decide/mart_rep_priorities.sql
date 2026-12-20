@@ -3,7 +3,7 @@
 with o as (select * from {{ ref('fct_opportunity_scores') }}),
 mw as (select opp_key from {{ ref('mart_must_win') }}),
 home as (
-    select opp_key, arg_max(territory_id, share) as territory_id from {{ ref('mart_opportunity_territory') }} group by 1
+    select opp_key, first(territory_id order by share desc, territory_id) as territory_id from {{ ref('mart_opportunity_territory') }} group by 1
 ),
 reps as (
     select rep_id, territory_id, row_number() over (partition by territory_id order by rep_id) - 1 as slot,

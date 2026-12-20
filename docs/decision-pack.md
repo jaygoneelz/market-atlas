@@ -1,6 +1,6 @@
 # Decision pack
 
-Generated 2026-12-19 20:41 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
+Generated 2026-12-20 01:45 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
 
 > Project values, buyers, winners and locations are **real public data**. Win rates, CRM coverage, reps, territories and anything priced in revenue come from the **synthetic CRM** of the fictional supplier and describe no real company. Every assumption is listed in section 7 next to its value.
 
@@ -14,6 +14,7 @@ p_win = smoothed win rate for the account's CRM relationship tier
         capped at p_win_cap
 relevance = best product-line weight from the most specific CPV code, or from keywords in the notice text
 ```
+The product line shown is the one with that best weight. When lines tie (common for general building codes) and the notice text doesn't break the tie, it shows `several` rather than picking one.
 
 2,012 opportunities scored: awards won by a known company plus open tenders. Their combined market potential is £4,206.0m. 306 use an estimated value (missing, shared or suspect in the notice); 479 are frameworks or DPS; 60 have a published value of £100m or more.
 
@@ -41,32 +42,32 @@ The smallest set holding half of the total score: **27 opportunities (1.3% of al
 | # | Project | Kind | Buyer | Winner | Product line | Value used | Value basis | Value | p_win | Relevance | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | WSFT - Capital - New Hospital Programme | award | West Suffolk NHS Foundation Trust | DRAGADOS UK LIMITED | insulation | £837.6m | reported | confirm scope | 0.186 | 0.6 | £32.8m |
-| 2 | Reactive, Void Property and Roofing Repairs | tender | London and Quadrant Housing Trust | – | timber_joinery | £453.0m | reported | confirm scope | 0.108 | 0.9 | £17.7m |
-| 3 | HMCTS Loughborough Magistrates Court 296/23/9903 | award | Ministry of Justice | GALLIFORD TRY CONSTRUCTION LIMITED | drainage_groundworks | £481.4m | reported | confirm scope | 0.098 | 0.9 | £14.8m |
-| 4 | New Hospital Programme - Hospital 2.0 Alliance (H2A) Framework Call-Of | award | The Queen Elizabeth Hospital King's Lynn NHS Foundation Trust | SKANSKA CONSTRUCTION UK LIMITED | roofing_cladding | £402.0m | reported · framework | confirm scope | 0.098 | 0.7 | £11.0m |
-| 5 | SJM2 – Contractor Procurement – Main Works | tender | The Crown Estate | – | insulation | £322.0m | reported | confirm scope | 0.108 | 0.7 | £9.8m |
-| 6 | Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement | tender | LHC Procurement Group | – | timber_joinery | £225.0m | reported · framework | confirm scope | 0.108 | 1.0 | £9.8m |
-| 7 | New Hospital Programme - Hospital 2.0 Alliance (H2A) Framework Call-Of | award | North West Anglia NHS Foundation Trust | KIER CONSTRUCTION LIMITED | insulation | £246.0m | reported · framework | confirm scope | 0.14 | 0.7 | £9.6m |
-| 8 | HMCTS Worthing Magistrates and County Court Chiller Replacement BPRN 1 | award | Ministry of Justice | KIER CONSTRUCTION LIMITED | insulation | £213.4m | reported | confirm scope | 0.14 | 0.7 | £8.3m |
-| 9 | Pre-Development Services in Relation to The Marina village Development | award | Westmorland and Furness Council | MUSE PLACES LIMITED | insulation | £300.5m | reported | confirm scope | 0.098 | 0.7 | £8.2m |
+| 2 | Reactive, Void Property and Roofing Repairs | tender | London and Quadrant Housing Trust | – | several | £453.0m | reported | confirm scope | 0.108 | 0.9 | £17.7m |
+| 3 | HMCTS Loughborough Magistrates Court 296/23/9903 | award | Ministry of Justice | GALLIFORD TRY CONSTRUCTION LIMITED | several | £481.4m | reported | confirm scope | 0.098 | 0.9 | £14.8m |
+| 4 | New Hospital Programme - Hospital 2.0 Alliance (H2A) Framework Call-Of | award | The Queen Elizabeth Hospital King's Lynn NHS Foundation Trust | SKANSKA CONSTRUCTION UK LIMITED | several | £402.0m | reported · framework | confirm scope | 0.098 | 0.7 | £11.0m |
+| 5 | SJM2 – Contractor Procurement – Main Works | tender | The Crown Estate | – | several | £322.0m | reported | confirm scope | 0.108 | 0.7 | £9.8m |
+| 6 | Refurbishment and Modernisation (RM4S) - Scotland Framework Agreement | tender | LHC Procurement Group | – | several | £225.0m | reported · framework | confirm scope | 0.108 | 1.0 | £9.8m |
+| 7 | New Hospital Programme - Hospital 2.0 Alliance (H2A) Framework Call-Of | award | North West Anglia NHS Foundation Trust | KIER CONSTRUCTION LIMITED | several | £246.0m | reported · framework | confirm scope | 0.14 | 0.7 | £9.6m |
+| 8 | HMCTS Worthing Magistrates and County Court Chiller Replacement BPRN 1 | award | Ministry of Justice | KIER CONSTRUCTION LIMITED | several | £213.4m | reported | confirm scope | 0.14 | 0.7 | £8.3m |
+| 9 | Pre-Development Services in Relation to The Marina village Development | award | Westmorland and Furness Council | MUSE PLACES LIMITED | several | £300.5m | reported | confirm scope | 0.098 | 0.7 | £8.2m |
 | 10 | Responsive repairs, Void Refurbishment and Planned Works Programme | tender | St Albans City and District Council | – | timber_joinery | £200.0m | reported | confirm scope | 0.108 | 0.9 | £7.8m |
 | 11 | HE1076 Wiltshire Council Machine Surfacing Term Contract | tender | Wiltshire Council | – | concrete_aggregates | £200.0m | reported | confirm scope | 0.108 | 0.9 | £7.8m |
 | 12 | EEM0053 - Fire Safety, Fire Doors and Building Remediation Works Frame | tender | EFFICIENCY EAST MIDLANDS LIMITED | – | timber_joinery | £200.0m | reported · framework | confirm scope | 0.108 | 1.0 | £7.6m |
 | 13 | Surfacing Works for Gloucestershire County Council 2027 to 2031(35) | tender | Gloucestershire County Council- | – | concrete_aggregates | £192.0m | reported | confirm scope | 0.108 | 0.9 | £7.5m |
 | 14 | Development Partner for the Blackpool Central Housing Regeneration Are | tender | Blackpool Borough Council | – | concrete_aggregates | £300.0m | reported | confirm scope | 0.108 | 0.9 | £7.3m |
-| 15 | Four Year Framework Agreement for Main Building Contractors for New Bu | tender | Link Group | – | timber_joinery | £210.0m | reported · framework | confirm scope | 0.108 | 0.8 | £7.3m |
-| 16 | Bus Shelters, RTPI and Associated Services Y26014 | tender | Kent County Council (t/a Procurement Services) | – | concrete_aggregates | £240.0m | reported · framework | confirm scope | 0.108 | 0.7 | £7.3m |
-| 17 | MOD Feltham Development Agreement | tender | Defence Infrastructure Organisation | – | timber_joinery | £475.0m | reported | confirm scope | 0.108 | 0.4 | £7.2m |
+| 15 | Four Year Framework Agreement for Main Building Contractors for New Bu | tender | Link Group | – | several | £210.0m | reported · framework | confirm scope | 0.108 | 0.8 | £7.3m |
+| 16 | Bus Shelters, RTPI and Associated Services Y26014 | tender | Kent County Council (t/a Procurement Services) | – | several | £240.0m | reported · framework | confirm scope | 0.108 | 0.7 | £7.3m |
+| 17 | MOD Feltham Development Agreement | tender | Defence Infrastructure Organisation | – | several | £475.0m | reported | confirm scope | 0.108 | 0.4 | £7.2m |
 | 18 | South West Wales Regional Civil Engineering Contractors Framework 2027 | tender | Carmarthenshire County Council | – | concrete_aggregates | £200.0m | reported · framework | confirm scope | 0.108 | 0.9 | £6.8m |
 | 19 | Extra Care Housing Development  - Edinburgh House | tender | Portsmouth City Council | – | concrete_aggregates | £280.0m | reported | confirm scope | 0.108 | 0.9 | £6.8m |
-| 20 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | concrete_aggregates | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
-| 21 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | drainage_groundworks | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
-| 22 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | drainage_groundworks | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
-| 23 | Codi Group Construction Framework | tender | Codi Group Ltd | – | timber_joinery | £187.5m | reported · framework | confirm scope | 0.108 | 0.8 | £6.5m |
-| 24 | C-26-001 Public Transport Shelter Improvement Programme (Bus and Tram) | tender | South Yorkshire Mayoral Combined Authority | – | timber_joinery | £181.3m | reported | confirm scope | 0.108 | 0.8 | £6.3m |
+| 20 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | several | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
+| 21 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | several | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
+| 22 | Contractor Services Framework Agreement | tender | Caledonian Maritime Assets Ltd (Utility) | – | several | £225.0m | reported · framework | confirm scope | 0.108 | 0.8 | £6.8m |
+| 23 | Codi Group Construction Framework | tender | Codi Group Ltd | – | several | £187.5m | reported · framework | confirm scope | 0.108 | 0.8 | £6.5m |
+| 24 | C-26-001 Public Transport Shelter Improvement Programme (Bus and Tram) | tender | South Yorkshire Mayoral Combined Authority | – | several | £181.3m | reported | confirm scope | 0.108 | 0.8 | £6.3m |
 | 25 | Highways Works Term Contract (HWTC) 23261HE (Tender Stage) | tender | London Borough of Ealing | – | concrete_aggregates | £140.0m | reported | confirm scope | 0.108 | 0.9 | £5.5m |
 | 26 | PfH Heating Solutions Framework | tender | Procurement for Housing | – | drainage_groundworks | £177.0m | reported · framework | confirm scope | 0.108 | 0.8 | £5.4m |
-| 27 | In-Vitro Diagnostics, Point of Care Testing & Pathology Services Proje | tender | SUPPLY CHAIN COORDINATION LIMITED | – | roofing_cladding | £175.8m | reported · framework | confirm scope | 0.108 | 0.7 | £5.3m |
+| 27 | In-Vitro Diagnostics, Point of Care Testing & Pathology Services Proje | tender | SUPPLY CHAIN COORDINATION LIMITED | – | several | £175.8m | reported · framework | confirm scope | 0.108 | 0.7 | £5.3m |
 
 ## 3. Accounts with the most awarded potential
 

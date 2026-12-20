@@ -25,17 +25,18 @@ def _plain(v):
     if hasattr(v, "isoformat"):
         return v.isoformat()
     if isinstance(v, float):
-        return round(v, 4)
+        # large sums are rounded to whole pounds so float summation order can't change the file between runs
+        return round(v) if abs(v) >= 10_000 else round(v, 4)
     return v
 
 
 def area_names(con, companies: Path) -> dict[str, str]:
     """Postcode area -> most common post town among registered companies, e.g. M -> MANCHESTER."""
     return {r["area"]: r["town"].title() for r in rows(con, f"""
-        select area, arg_max(post_town, n) as town from (
+        select area, first(post_town order by n desc, post_town) as town from (
             select regexp_extract(postcode, '^([A-Z]+)', 1) as area, upper(trim(post_town)) as post_town, count(*) as n
             from read_parquet('{companies}') where post_town <> '' group by 1, 2
-        ) where area <> '' group by 1
+        ) where area <> '' group by 1 order by 1
     """)}
 
 
@@ -70,7 +71,7 @@ def build(db: Path, state_dir: Path, companies: Path, manifest: dict, status: di
         left join (select company_number, sum(contacts) as contacts from mart_crm_quality
                    where company_number is not null group by 1) q using (company_number)
         left join mart_must_win m using (opp_key)
-        order by o.score desc
+        order by o.score desc, o.opp_key
     """)
 
     territories = rows(con, """
@@ -91,11 +92,11 @@ def build(db: Path, state_dir: Path, companies: Path, manifest: dict, status: di
     health = rows(con, """
         select buyer_name, notices, awarded, share_with_value, share_located, share_suppliers_with_id,
                median_publication_lag_days, tenders_overdue_award, data_health_score
-        from mart_buyer_data_health where notices >= 3 order by data_health_score, notices desc
+        from mart_buyer_data_health where notices >= 3 order by data_health_score, notices desc, buyer_name
     """)
     winners = rows(con, """
         select company_number, name, postcode, itl1, awards, awarded_value_gbp, in_crm
-        from dim_accounts where awards > 0 order by awarded_value_gbp desc nulls last
+        from dim_accounts where awards > 0 order by awarded_value_gbp desc nulls last, company_number
     """)
 
     match_eval = rows(con, """select count(*) as suppliers, sum((band = 'auto' and predicted = coh_number)::int) as auto_correct,

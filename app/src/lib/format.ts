@@ -27,6 +27,7 @@ const LINES: Record<string, string> = {
   insulation: 'Insulation',
   concrete_aggregates: 'Concrete & aggregates',
   timber_joinery: 'Timber & joinery',
+  several: 'Several lines',
 }
 
 export function productLine(code: string | null | undefined): string {

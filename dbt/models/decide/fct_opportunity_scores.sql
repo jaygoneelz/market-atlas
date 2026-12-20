@@ -28,7 +28,10 @@ tenders as (
            or tender_deadline >= cast('{{ var("as_of") }}' as date) - to_days(cast({{ assumption('open_tender_grace_days') }} as integer)))
 ),
 crm_rel as (
-    select company_number, arg_max(relationship, confidence) as relationship, arg_max(owner_rep_id, confidence) as owner_rep_id
+    -- both fields from the same CRM account: the most confident match, ties by account id
+    select company_number,
+           first(relationship order by confidence desc, crm_account_id) as relationship,
+           first(owner_rep_id order by confidence desc, crm_account_id) as owner_rep_id
     from {{ ref('stg_crm_accounts') }}
     where band in ('auto', 'review')
     group by 1

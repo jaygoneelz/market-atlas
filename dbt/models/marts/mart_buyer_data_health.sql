@@ -4,7 +4,7 @@ a as (select * from {{ ref('fct_awards') }}),
 per_buyer as (
     select
         p.buyer_name_norm,
-        any_value(p.buyer_name) as buyer_name,
+        max(p.buyer_name) as buyer_name,  -- deterministic pick; mixed case sorts after capitals
         count(*) as notices,
         count(*) filter (where p.stage = 'award') as awarded,
         avg((p.value_status = 'reported')::int) as share_with_value,

@@ -1,5 +1,5 @@
 unit_tests:
-  - name: most_specific_cpv_prefix_wins_and_text_can_raise_relevance
+  - name: most_specific_cpv_prefix_wins_text_can_raise_relevance_and_ties_are_not_guessed
     model: int_project_relevance
     given:
       - input: ref('int_projects')
@@ -12,9 +12,12 @@ unit_tests:
           select 'services_first', ['71000000', '45233222'], '71000000', 'Resurfacing works', '', null
           union all
           select 'mismatch', ['45261000'], '45261000', 'Replacement windows and doors', '', null
+          union all
+          select 'tie', ['45000000'], '45000000', 'Works at the depot', '', null
       - input: ref('cpv_product_relevance')
         rows:
           - {cpv_prefix: "45000000", product_line: drainage_groundworks, weight: 0.4}
+          - {cpv_prefix: "45000000", product_line: concrete_aggregates, weight: 0.4}
           - {cpv_prefix: "452", product_line: concrete_aggregates, weight: 0.6}
           - {cpv_prefix: "4526", product_line: roofing_cladding, weight: 0.9}
           - {cpv_prefix: "45261", product_line: roofing_cladding, weight: 1.0}
@@ -34,6 +37,7 @@ unit_tests:
         - {ocid: generic, cpv_relevance: 0.4, relevance: 0.9, best_product_line: drainage_groundworks, materials_share: 0.35, generic_cpv: true, cpv_text_mismatch: false}
         - {ocid: services_first, cpv_relevance: 0.9, relevance: 0.9, best_product_line: concrete_aggregates, materials_share: 0.40, generic_cpv: false, cpv_text_mismatch: false}
         - {ocid: mismatch, cpv_relevance: 1.0, relevance: 1.0, best_product_line: roofing_cladding, materials_share: 0.45, generic_cpv: false, cpv_text_mismatch: true}
+        - {ocid: tie, cpv_relevance: 0.4, relevance: 0.4, best_product_line: several, materials_share: 0.35, generic_cpv: true, cpv_text_mismatch: false}
 
   - name: win_rates_are_smoothed_towards_the_prior
     model: int_win_rates

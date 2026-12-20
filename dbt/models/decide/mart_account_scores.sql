@@ -8,7 +8,7 @@ select
     sum(o.value_gbp) as value_gbp,
     sum(o.market_potential_gbp) as market_potential_gbp,
     sum(o.score) as score,
-    arg_max(o.best_product_line, o.score) as main_product_line,
+    first(o.best_product_line order by o.score desc, o.best_product_line) as main_product_line,
     row_number() over (order by sum(o.score) desc, o.company_number) as rank
 from {{ ref('fct_opportunity_scores') }} o
 join {{ ref('dim_accounts') }} a using (company_number)
