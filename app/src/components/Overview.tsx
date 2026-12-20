@@ -20,7 +20,7 @@ export function Overview({ data }: { data: Dataset }) {
     <>
       <section className="lead" aria-labelledby="lead-title">
         <h2 id="lead-title" className="lead__headline">
-          {s.must_win.count} opportunities hold {pct(s.must_win.score_share)} of the market potential in these notices
+          {s.must_win.count} opportunities hold {pct(s.must_win.score_share)} of the weighted score (potential × p(win) × fit) in these notices
         </h2>
         <dl className="figures">
           <Figure label="Projects in window" value={count(s.projects)} note={`${count(s.opportunities)} scorable opportunities`} />
