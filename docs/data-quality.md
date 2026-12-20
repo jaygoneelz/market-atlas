@@ -1,6 +1,6 @@
 # Data-quality report
 
-Generated 2026-12-20 01:45 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
+Generated 2026-12-20 01:51 UTC by `python -m atlas.report.data_quality`. Notice window: 2026-09-01 to 2026-12-01.
 
 > Sections 1–3 describe **real public data**. Sections 4–5 use the **synthetic CRM** of *Fernbrook Building Products (fictional)*; those numbers come from generated data and describe no real company.
 
@@ -79,7 +79,7 @@ Lowest scores among buyers with 10+ notices (score = mean of share with a value,
 | Leicester City Council | 20 | 0.95 | 1.0 | 0.0 | 0.65 |
 | East Riding of Yorkshire Council | 25 | 0.96 | 1.0 | 0.0 | 0.653 |
 | Environment Agency | 56 | 0.98 | 1.0 | 0.0 | 0.661 |
-| Betsi Cadwaladr University Health Board  | 24 | 1.0 | 1.0 | 0.0 | 0.667 |
+| Betsi Cadwaladr University Health Board | 24 | 1.0 | 1.0 | 0.0 | 0.667 |
 | Derbyshire County Council | 48 | 1.0 | 1.0 | 0.0 | 0.667 |
 
 ## 4. Synthetic CRM: what's wrong with it

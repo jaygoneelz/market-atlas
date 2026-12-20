@@ -1,6 +1,6 @@
 # Decision pack
 
-Generated 2026-12-20 01:45 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
+Generated 2026-12-20 01:51 UTC by `python -m atlas.report.decision_pack`. Opportunities come from public notices updated 2026-09-01 to 2026-12-01.
 
 > Project values, buyers, winners and locations are **real public data**. Win rates, CRM coverage, reps, territories and anything priced in revenue come from the **synthetic CRM** of the fictional supplier and describe no real company. Every assumption is listed in section 7 next to its value.
 
