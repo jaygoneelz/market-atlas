@@ -1,5 +1,5 @@
 import type { Dataset } from '../lib/types'
-import { count, money, pct } from '../lib/format'
+import { count, date, money, pct } from '../lib/format'
 import { TableWrap } from './TableWrap'
 import { Badge, Figure } from './Shell'
 import { OpportunityTable } from './OpportunityTable'
@@ -28,7 +28,7 @@ export function Overview({ data }: { data: Dataset }) {
           <Figure
             label="Award winners in the CRM"
             value={pct(s.coverage.in_crm / s.coverage.winners)}
-            note={`${count(s.coverage.winners - s.coverage.in_crm)} of ${count(s.coverage.winners)} winners missing`}
+            note={`${count(s.coverage.winners - s.coverage.in_crm)} of ${count(s.coverage.winners)} missing${s.coverage.crm_as_of ? `; CRM fixed ${date(s.coverage.crm_as_of).replace(/ \d{4}$/, '')}` : ''}`}
             synthetic
           />
           <Figure

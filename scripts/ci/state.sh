@@ -8,11 +8,17 @@ tag=agent-state asset=agent-state.tar.gz
 case $action in
   pull)
     mkdir -p "$dir"
-    if gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP" --clobber 2>/dev/null; then
+    # only a missing release means "start fresh"; any other failure stops the run, so a network
+    # blip can't lead to an empty state being pushed over the real decision log
+    if out=$(gh release view "$tag" --json tagName 2>&1); then
+      gh release download "$tag" --pattern "$asset" --dir "$RUNNER_TEMP" --clobber
       tar -xzf "$RUNNER_TEMP/$asset" -C "$dir"
       echo "restored state from the $tag release"
-    else
+    elif grep -qi "not found" <<<"$out"; then
       echo "no saved state yet; starting fresh"
+    else
+      echo "could not read the $tag release: $out" >&2
+      exit 1
     fi
     ;;
   push)

@@ -34,7 +34,7 @@ All of these were opened and tested on 15 Dec 2026.
 |---|---|---|---|---|---|
 | Find a Tender (FTS) OCDS API | Public procurement notices (planning, tender, award), CPV codes, values, buyer, and awarded suppliers, often with Companies House numbers (`GB-COH-…`) | Open Government Licence v3 (stated in API responses and the developer page) | `GET /api/1.0/ocdsReleasePackages?updatedFrom=…&limit=100&cursor=…`, no key, honours `Retry-After` on 429/503 | 494 releases updated on 14 Dec 2026, 37 with a CPV 45 (construction works) code | Continuous |
 | Contracts Finder OCDS API | Lower-value public contract notices in the same OCDS shape | OGL v3 (in API responses) | `GET /Published/Notices/OCDS/Search?publishedFrom=…&limit=100&cursor=…`, no key, wait 5 min after a 403 | 792 notices published 7–14 Dec 2026, 45 with CPV 45 | Continuous |
-| Companies House Free Company Data Product | Every live UK company: name, number, registered address and postcode, status, up to 4 SIC codes | Not under OGL. Companies House says it imposes no rules on how register information is used. I'll attribute it anyway. | Monthly ZIP of CSVs (one 470 MB file or 7 parts) | Part 1 of 7: 849,999 companies, 84,300 with SIC 41/42/43 (construction). Full count measured in Phase 1. | Monthly, within 5 working days of month end |
+| Companies House Free Company Data Product | Every live UK company: name, number, registered address and postcode, status, up to 4 SIC codes | Not under OGL. Companies House says it imposes no rules on how register information is used. I'll attribute it anyway. | Monthly ZIP of CSVs (one 470 MB file or 7 parts) | Part 1 of 7: 849,999 companies, 84,300 with SIC 41/42/43 (construction). The extract keeps 686,677: construction and related SIC codes plus every company named by number in a notice. | Monthly, within 5 working days of month end |
 | ONS "Output in the construction industry" | GB monthly construction output by sector, current prices and volume | OGL v3 (ONS: all content under OGL unless stated) | One xlsx (532 KB) | One workbook | Monthly (last 11 Dec 2026, next 15 Jan 2027). **Not used in the end:** it is national output by sector, and nothing in the scoring needed it. A per-region scaling would be the place to add it. |
 
 **Checked and excluded:**
@@ -44,7 +44,7 @@ All of these were opened and tested on 15 Dec 2026.
 
 **Personal data rule:** contact-point names, emails and phone numbers in tender notices are dropped at ingestion. All Contact objects are synthetic people. No officer or PSC data from Companies House is used.
 
-To verify in Phase 1: the earliest available date on both tender APIs, and an open-licensed postcode-to-region lookup plus region boundary file (ONS NSPL and ITL1 boundaries are the candidates).
+Postcodes are placed in regions with the ONS National Statistics Postcode Lookup (August 2026), and the map uses ONS ITL1 boundaries (January 2021), both under the Open Government Licence (see [ATTRIBUTION.md](../ATTRIBUTION.md)).
 
 ## 2. Data model
 

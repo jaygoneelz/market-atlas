@@ -1,5 +1,5 @@
 import type { Dataset } from '../lib/types'
-import { count, pct } from '../lib/format'
+import { count, date, pct } from '../lib/format'
 
 export function Method({ data }: { data: Dataset }) {
   const m = data.summary.match_eval
@@ -32,7 +32,10 @@ export function Method({ data }: { data: Dataset }) {
         <li>Values are missing, shared across framework suppliers, or implausible: estimates are labelled and £100m+ values flagged to confirm.</li>
       </ul>
       <h3>Real and synthetic</h3>
-      <p>{data.summary.synthetic_note} The supplier, its reps and its contacts are invented; contact details use example.invalid addresses.</p>
+      <p>{data.summary.synthetic_note} The supplier, its reps and its contacts are invented; contact details use example.invalid addresses.
+        {data.summary.coverage.crm_as_of &&
+          ` The CRM was generated once, from companies that had won work by ${date(data.summary.coverage.crm_as_of)}, and is kept fixed so the daily runs are comparable. Companies that win work after that date always show as missing from it, so the coverage figure drifts down over time.`}
+      </p>
       <h3>Sources</h3>
       <p>
         Contains public sector information licensed under the Open Government Licence v3.0 (Find a Tender, Contracts Finder, ONS National Statistics

@@ -6,10 +6,13 @@ The rest of the project exists to feed this agent and to show what it does. Each
 
 ```
 06:17 UTC daily (GitHub Actions cron, also runnable by hand)
- 1. fetch      FTS + Contracts Finder since last high-water mark (cursor paging, Retry-After / 403 back-off)
- 2. validate   schema + sanity checks per source; on failure keep last good snapshot, mark source "stale"
- 3. filter     construction notices (CPV 45*, plus a short list of related codes)
- 4. dedupe     same process across both sources (ocid, else buyer + title + value)
+ 1. fetch      FTS (weekly windows) + Contracts Finder (daily windows, re-asked in halves if cut off) since the
+               last high-water mark; Retry-After and 403 back-off
+ 2. check      a source that errors or returns no pages is marked "stale" and its last good data kept;
+               an empty weekday is noted
+ 3. filter     construction notices (any CPV 45 code on the tender or its items)
+ 4. dedupe     each release once (ocid + release id); a Contracts Finder copy of a Find a Tender notice
+               is matched on buyer + title
  5. resolve    buyer and supplier parties → Account (GB-COH id exact, else fuzzy name + postcode with confidence)
  6. score      potential × p_win × relevance (same formula as the batch pipeline, shared code)
  7. propose    apply rules below, attach evidence, write ProposedActions (status "pending")
@@ -41,10 +44,11 @@ Each proposal also carries:
 
 ## Failure handling
 
-- A source that errors, times out, returns a changed schema, or returns zero rows on a weekday is marked stale.
+- A source that errors or times out (after retries and back-off) is marked stale. One that returns nothing on a weekday is noted in the run log but not marked stale, since quiet days happen.
 - The run still publishes, using the last good snapshot for that source.
 - The app shows when each source was last refreshed successfully.
 - The run fails loudly only if **all** sources fail. That way a temporary outage on one site doesn't wipe the queue.
+- If the saved state can't be read (anything other than "no state yet"), the run stops instead of starting over, so a GitHub hiccup can't replace the decision log with an empty one.
 
 ## LLM use
 

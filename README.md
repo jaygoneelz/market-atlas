@@ -4,7 +4,9 @@ Every morning this pulls the UK's newly published public construction tenders an
 real companies won them, scores each one for a building-products supplier, and puts proposed sales actions in a queue
 for a person to approve. It runs on free public data and free tools, and anyone can rerun it from a fresh clone.
 
-**Live site:** [jaygoneelz.github.io/market-atlas](https://jaygoneelz.github.io/market-atlas/) (rebuilt daily by the agent)
+**Live site:** [jaygoneelz.github.io/market-atlas](https://jaygoneelz.github.io/market-atlas/), rebuilt every morning by
+the agent over the last 90 days of notices. Its numbers move daily; the figures in this README come from one fixed
+window so they can be reproduced.
 
 > **The CRM in this repo is synthetic.** The supplier *Fernbrook Building Products (fictional)* and all of its reps,
 > accounts, contacts, opportunities and results are generated. Public notice and company data are real
@@ -30,10 +32,12 @@ approved by a person. ([pilot plan](docs/pilot-plan.md))
 
 **2. Data.** Three months of notices (1 Sept to 1 Dec 2026): 30,152 Find a Tender and 9,552 Contracts Finder
 releases, of which 3,294 carried a construction code. They roll up to 2,741 projects. Suppliers are matched to the
-Companies House register, and postcodes to regions through the ONS postcode lookup. Contracts Finder's search
-quietly stops paging part-way through long date ranges, so the fetcher asks for one day at a time and re-asks any
-window that ends on a full page; my first pass had lost about one in six of its notices. PySpark does the cleaning and
+Companies House register, and postcodes to regions through the ONS postcode lookup. PySpark does the cleaning and
 matching, and dbt on DuckDB builds the models. ([design](docs/design.md), [data-quality report](docs/data-quality.md))
+
+One finding worth knowing if you use this data: Contracts Finder's search API sometimes stops giving a next page
+part-way through a date range, with no error. My first fetch lost about one in six of its notices that way. The
+fetcher now asks for one day at a time and asks again, in halves, for any window that ends on a full page.
 
 **3. Supplier matching, measured.** Only 30% of award rows carry a company number. To test name-and-postcode matching
 I hid the number on the 463 suppliers that have one and matched them blind: 407 were auto-linked and 404 of those
@@ -46,8 +50,7 @@ must-win list. ([decision pack](docs/decision-pack.md))
 
 **5. Decisions (synthetic CRM).** 345 of the 585 companies that won work in the window aren't in the synthetic CRM.
 The generator sets roughly that share, so this shows the method working rather than a finding; with a real customer
-list, the same query gives the real gap.
-Potential per rep varies 104× between the best- and worst-served territories. A bounded rebalance that moves 47 of
+list, the same query gives the real gap. Potential per rep varies 104× between the best- and worst-served territories. A bounded rebalance that moves 47 of
 300 reps brings that to 39×, without changing headcount. The central case is £1,873.3m of new pipeline for 14.3 rep
 FTE of effort. Each of these figures comes from generated CRM data, and the pack shows the cautious and optimistic
 cases next to it.
@@ -64,7 +67,7 @@ an earlier line breaks the chain, and the site re-checks it in the browser.
 
 **8. Handover.** A web app for managers and reps, a read-only MCP server so an assistant can answer questions like
 "which must-win projects in Manchester have no CRM contact?", a two-page [board memo](docs/board-memo.pdf), and an
-[8-week plan](docs/pilot-plan.md) for doing this with a real sales team, and a [demo script](docs/demo-script.md).
+[8-week plan](docs/pilot-plan.md) for doing this with a real sales team. There's also a [demo script](docs/demo-script.md).
 
 What I'd change before using it for real decisions is in the board memo: twelve months of data rather than three,
 private-sector projects, and a real CRM with sales ops reviewing the matches. Decisions and dead ends along the way

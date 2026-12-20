@@ -9,7 +9,7 @@ export type Summary = {
   opportunities: number
   market_potential_gbp: number
   must_win: { count: number; score_share: number }
-  coverage: { winners: number; in_crm: number }
+  coverage: { winners: number; in_crm: number; crm_as_of?: string }
   match_eval: { suppliers: number; auto_correct: number; auto_links: number }
   rebalance: Record<'max_min_potential_per_rep' | 'gini_potential_per_rep' | 'reps_moved', { before: number; after: number }>
   impact: { metric: string; cautious: number; central: number; optimistic: number }[]

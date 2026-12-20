@@ -75,8 +75,19 @@ export function App() {
         {data && page === 'method' && <Method data={data} />}
       </main>
       <footer className="app-footer small muted">
-        {data && <p>Snapshot built {new Date(data.summary.generated_at).toLocaleString('en-GB', { timeZone: 'UTC' })} UTC. </p>}
-        <p>An independent project by Jay Neelanarayanan. Public data under the Open Government Licence v3.0; see Method for sources.</p>
+        {data && (
+          <p>
+            Snapshot built{' '}
+            {new Date(data.summary.generated_at).toLocaleString('en-GB', {
+              day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC',
+            })}{' '}
+            UTC.
+          </p>
+        )}
+        <p>
+          An independent project by Jay Neelanarayanan. Public data under the Open Government Licence v3.0; see Method for sources.{' '}
+          <a href="https://github.com/jaygoneelz/market-atlas">Source code and method on GitHub</a>.
+        </p>
       </footer>
     </>
   )

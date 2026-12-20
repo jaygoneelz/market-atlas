@@ -102,6 +102,10 @@ def build(db: Path, state_dir: Path, companies: Path, manifest: dict, status: di
     match_eval = rows(con, """select count(*) as suppliers, sum((band = 'auto' and predicted = coh_number)::int) as auto_correct,
                                      sum((band = 'auto')::int) as auto_links from stg_match_eval""")[0]
     coverage = rows(con, "select count(*) as winners, sum(in_crm::int) as in_crm from dim_accounts where awards > 0")[0]
+    crm_settings = db.parent / "crm" / "settings.json"
+    if crm_settings.exists():
+        # the frozen CRM only knows winners up to this date, so later winners always show as missing
+        coverage["crm_as_of"] = json.loads(crm_settings.read_text()).get("as_of")
     impact = rows(con, "select * from decide_impact")
     totals = rows(con, """select count(*) as opportunities, sum(market_potential_gbp) as market_potential_gbp, sum(score) as score
                           from fct_opportunity_scores""")[0]
