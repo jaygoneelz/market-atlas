@@ -152,4 +152,4 @@ app and `mcp/` the MCP server. Design notes are in [docs/](docs/).
 
 ## Licence and data
 
-Code: MIT ([LICENSE](LICENSE)). Data sources and their licences: [ATTRIBUTION.md](ATTRIBUTION.md).
+Code: [PolyForm Noncommercial 1.0.0](LICENSE). You're free to use, study and change it for any noncommercial purpose. Commercial use needs my written permission. Versions published before 25 December 2026 were released under MIT. Data sources and their licences: [ATTRIBUTION.md](ATTRIBUTION.md).
